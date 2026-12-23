@@ -7423,5 +7423,11 @@
     "ore_vein.gtceu.scheelite": "白鎢",
     "ore_vein.gtceu.sulfur": "硫",
     "ore_vein.gtceu.tetrahedrite": "黝銅",
-    "ore_vein.gtceu.topaz": "黃玉"
+    "ore_vein.gtceu.topaz": "黃玉",
+    "item.gtceu.nether_quartz_netherrack": "地獄石英礦",
+    "material.gtceu.fluid_state.gas": "狀態：氣態",
+    "material.gtceu.fluid_state.liquid": "狀態：液態",
+    "material.gtceu.fluid_state.plasma": "狀態：電漿態",
+    "material.gtceu.fluid_property.acid": "酸性流體！輕拿輕放！",
+    "material.gtceu.fluid_property.cryogenic": "低溫流體！輕拿輕放！"
 }

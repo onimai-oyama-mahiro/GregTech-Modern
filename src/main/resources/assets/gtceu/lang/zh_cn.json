@@ -8074,5 +8074,11 @@
     "ore_vein.gtceu.scheelite": "白钨",
     "ore_vein.gtceu.sulfur": "硫",
     "ore_vein.gtceu.tetrahedrite": "黝铜",
-    "ore_vein.gtceu.topaz": "黄玉"
+    "ore_vein.gtceu.topaz": "黄玉",
+    "item.gtceu.nether_quartz_netherrack": "下界石英矿石",
+    "material.gtceu.fluid_state.gas": "状态：气态",
+    "material.gtceu.fluid_state.liquid": "状态：液态",
+    "material.gtceu.fluid_state.plasma": "状态：等离子态",
+    "material.gtceu.fluid_property.acid": "酸性流体！轻拿轻放！",
+    "material.gtceu.fluid_property.cryogenic": "低温流体！轻拿轻放！"
 }

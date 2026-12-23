@@ -8432,5 +8432,11 @@
   "tooltip.gtceu.spoilage.spoil_time_remaining": "腐敗までの時間: %s",
   "tooltip.gtceu.spoilage.spoil_time_total": "腐敗までの合計時間: %s",
   "tooltip.gtceu.spoilage.spoils_into": "腐敗後: %s",
-  "tooltip.gtceu.wireless_transmitter_bind": "%s %s %s にある%s向きの送信機カバーにバインド中 (%s)"
+  "tooltip.gtceu.wireless_transmitter_bind": "%s %s %s にある%s向きの送信機カバーにバインド中 (%s)",
+  "item.gtceu.nether_quartz_netherrack": "ネザークォーツ鉱石",
+  "material.gtceu.fluid_state.gas": "状態: 気体",
+  "material.gtceu.fluid_state.liquid": "状態: 液体",
+  "material.gtceu.fluid_state.plasma": "状態: プラズマ",
+  "material.gtceu.fluid_property.acid": "酸性!取り扱い注意!",
+  "material.gtceu.fluid_property.cryogenic": "低温!取り扱い注意!"
 }

@@ -7830,5 +7830,11 @@
     "ore_vein.gtceu.scheelite": "Scheelit",
     "ore_vein.gtceu.sulfur": "Schwefelader",
     "ore_vein.gtceu.tetrahedrite": "Tetrahedrit",
-    "ore_vein.gtceu.topaz": "Topas"
+    "ore_vein.gtceu.topaz": "Topas",
+    "item.gtceu.nether_quartz_netherrack": "Netherquarz-Erz",
+    "material.gtceu.fluid_state.gas": "Zustand: Gasförmig",
+    "material.gtceu.fluid_state.liquid": "Zustand: Flüssigkeit",
+    "material.gtceu.fluid_state.plasma": "Zustand: Plasma",
+    "material.gtceu.fluid_property.acid": "Sauer! Vorsichtig behandeln!",
+    "material.gtceu.fluid_property.cryogenic": "Kryogen! Vorsichtig behandeln!"
 }

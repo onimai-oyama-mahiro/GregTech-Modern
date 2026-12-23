@@ -7723,5 +7723,11 @@
   "tooltip.gtceu.duct_pipe.transfer_rate": "§bШвидкість передачі повітря: %s",
   "tooltip.gtceu.hazard_trigger.caused_by": "Спричиняється:",
   "tooltip.gtceu.purify_crushed_ore": "Клацніть ПКМ по казану із водою, щоб отримати очищену руду",
-  "tooltip.gtceu.purify_impure_dust": "ПКМ по казану, щоб отримати очищений пил"
+  "tooltip.gtceu.purify_impure_dust": "ПКМ по казану, щоб отримати очищений пил",
+  "item.gtceu.nether_quartz_netherrack": "Незерська кварцова руда",
+  "material.gtceu.fluid_state.gas": "Стан: газоподібний",
+  "material.gtceu.fluid_state.liquid": "Стан: рідкий",
+  "material.gtceu.fluid_state.plasma": "Стан: плазма",
+  "material.gtceu.fluid_property.acid": "Кислотна небезпека! тримайте обережно!",
+  "material.gtceu.fluid_property.cryogenic": "Кріогенна небезпека! тримайте обережно!"
 }

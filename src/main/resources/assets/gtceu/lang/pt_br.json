@@ -7828,5 +7828,11 @@
   "ore_vein.gtceu.scheelite": "Scheelita",
   "ore_vein.gtceu.sulfur": "Enxofre",
   "ore_vein.gtceu.tetrahedrite": "Tetraedrita",
-  "ore_vein.gtceu.topaz": "Topázio"
+  "ore_vein.gtceu.topaz": "Topázio",
+  "item.gtceu.nether_quartz_netherrack": "Minério de Quartzo do Nether",
+  "material.gtceu.fluid_state.gas": "Estado: Gasoso",
+  "material.gtceu.fluid_state.liquid": "Estado: Líquido",
+  "material.gtceu.fluid_state.plasma": "Estado: Plasma",
+  "material.gtceu.fluid_property.acid": "Ácido! Manuseie com cuidado!",
+  "material.gtceu.fluid_property.cryogenic": "Criogênico! Manuseie com cuidado!"
 }

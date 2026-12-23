@@ -8146,5 +8146,11 @@
     "tooltip.gtceu.spoilage.spoil_imminent": "Совсем скоро",
     "tooltip.gtceu.spoilage.spoil_time_remaining": "До порчи: %s",
     "tooltip.gtceu.spoilage.spoil_time_total": "Общее время до порчи: %s",
-    "tooltip.gtceu.spoilage.spoils_into": "Портится в: %s"
+    "tooltip.gtceu.spoilage.spoils_into": "Портится в: %s",
+    "item.gtceu.nether_quartz_netherrack": "Незер-кварцевая руда",
+    "material.gtceu.fluid_state.gas": "Состояние: Газообразный",
+    "material.gtceu.fluid_state.liquid": "Состояние: Жидкость",
+    "material.gtceu.fluid_state.plasma": "Состояние: Плазма",
+    "material.gtceu.fluid_property.acid": "Кислота! Соблюдайте осторожность!",
+    "material.gtceu.fluid_property.cryogenic": "Криогенный! Соблюдайте осторожность!"
 }
