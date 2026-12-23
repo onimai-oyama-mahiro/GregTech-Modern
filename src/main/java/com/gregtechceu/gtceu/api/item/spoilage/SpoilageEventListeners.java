@@ -5,7 +5,10 @@ import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -48,8 +51,18 @@ public class SpoilageEventListeners {
 
         BlockSpoilTicker.get(level).tick();
 
+        // Dropped items and players are few and need responsive spoilage timing.
+        for (ItemEntity itemEntity : level.getEntities(EntityType.ITEM, Entity::isAlive)) {
+            SpoilUtils.updateEntity(itemEntity);
+        }
+        for (ServerPlayer player : level.players()) {
+            SpoilUtils.updateEntity(player);
+        }
+
+        // Freshness is measured against game time; scanning every other entity twenty times per second is unnecessary.
+        if (level.getGameTime() % BlockSpoilTicker.UPDATE_FREQUENCY != 0) return;
         for (Entity entity : level.getAllEntities()) {
-            // process spoilage updates for all loaded entities
+            if (entity instanceof ItemEntity || entity instanceof ServerPlayer) continue;
             SpoilUtils.updateEntity(entity);
         }
     }
