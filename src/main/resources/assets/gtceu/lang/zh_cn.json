@@ -3344,7 +3344,7 @@
     "machine.gtceu.large_boiler.info_tooltip": "最高温度：%s，蒸汽产量：%s",
     "gui.gtceu.machine.large_boiler.rate_tooltip": "§7每块§1煤炭§7可以生产§f%dL§7的蒸汽",
     "gui.gtceu.machine.large_boiler.steam_output": "蒸汽输出：%s mB/t",
-    "gui.gtceu.machine.large_boiler.temperature": "温度：%sK / %sK",
+    "gui.gtceu.machine.large_boiler.temperature": "温度：%s / %s",
     "gui.gtceu.machine.large_boiler.throttle": "节流：%s",
     "gui.gtceu.machine.large_boiler.throttle.tooltip": "锅炉可以节流，以减少燃料消耗与蒸汽产出，并且不损失效率，不影响加热时间。",
     "gui.gtceu.machine.large_boiler.throttle_modify": "修改节流：",
@@ -8409,7 +8409,6 @@
     "item.gtceu.turbine_rotor.tooltip.power": "涡轮功率：§9%s%%",
     "item.gtceu.turbine_rotor.tooltip.primary_material": "材料：%s",
     "item.gtceu.wrench.tooltip.set_connections": "使用扳手设置连接，潜行可阻止连接",
-    "item.gtceu.wrench.wire_cutter.set_connections": "使用剪线钳设置连接",
     "item.prospector.mode.bedrock_ore": "§b基岩矿藏勘探模式§r",
     "item.prospector.mode.fluid": "§b流体勘探模式§r",
     "item.prospector.mode.ores": "§a矿脉勘探模式§r",
@@ -8598,5 +8597,6 @@
     "machine.gtceu.wireless_charger.tooltip.range.standard": "标准：%s 格范围，输入§f1A§r，每秒为每件物品充能一次",
     "machine.gtceu.wireless_charger.tooltip.range.turbo": "Turbo：%s 格范围，输入§f4A§r，每 4 刻为每件物品充能一次",
     "machine.gtceu.wireless_charger.tooltip.toggle": "使用螺丝刀在标准模式和 Turbo 模式之间切换",
-    "command.gtceu.place_vein.invalid": "无效的矿脉 ID：%s"
+    "command.gtceu.place_vein.invalid": "无效的矿脉 ID：%s",
+    "item.gtceu.wire_cutter.tooltip.set_connections": "使用剪线钳设置连接"
 }

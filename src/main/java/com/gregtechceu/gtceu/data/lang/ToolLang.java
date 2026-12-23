@@ -125,7 +125,7 @@ public class ToolLang {
 
         provider.add("item.gtceu.wrench.tooltip.set_connections",
                 "Use Wrench to set Connections, sneak to block Connections");
-        provider.add("item.gtceu.wrench.wire_cutter.set_connections", "Use Wire Cutters to set Connections");
+        provider.add("item.gtceu.wire_cutter.tooltip.set_connections", "Use Wire Cutters to set Connections");
     }
 
     private static void generateDeathMessages(GTLangProvider provider) {
