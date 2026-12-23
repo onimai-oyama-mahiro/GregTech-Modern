@@ -38,6 +38,7 @@
         "client.bloom.ModelBlockRendererMixin",
         "client.bloom.QuadLighterMixin",
         "client.bloom.SectionCompilerMixin",
+        "client.mui.RichTooltipMixin",
         "dev.client.KeyboardHandlerMixin"
     ],
     "mixins": [
