@@ -335,7 +335,9 @@ public class GTResearchMachines {
                     Component.translatable("machine.gtceu.hpca_component.tooltip.cooler_active"),
                     Component.translatable("machine.gtceu.hpca_component.tooltip.cooler_active_coolant",
                             GTCommonComponents.mbPerTick(8).withStyle(ChatFormatting.WHITE),
-                            GTMaterials.PCBCoolant.getId().toLanguageKey("material")).withStyle(ChatFormatting.WHITE),
+                            Component.translatable(GTMaterials.PCBCoolant.getId().toLanguageKey("material"))
+                                    .withStyle(ChatFormatting.WHITE))
+                            .withStyle(ChatFormatting.WHITE),
                     Component.translatable("machine.gtceu.hpca_component.tooltip.cooler_cooling", 2),
                     GTCommonComponents.PART_SHARING_DISABLED)
             .register();
