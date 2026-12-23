@@ -258,7 +258,7 @@ public class GTMachineUtils {
         List<Component> machineTooltips = new ArrayList<>();
         if (addRecipeTooltip) {
             var regName = recipeType.getId();
-            machineTooltips.add(Component.translatable(regName.toLanguageKey("recipe_type", "tooltip")));
+            machineTooltips.add(Component.translatable("machine.gtceu." + regName.getPath() + ".tooltip"));
         }
         return registerTieredMachines(registrate, name,
                 (holder, tier) -> new SimpleGeneratorMachine(holder, tier, hazardStrengthPerOperation * tier,

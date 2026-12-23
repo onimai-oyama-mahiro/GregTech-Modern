@@ -119,6 +119,11 @@ public class MachineLang {
         provider.add("machine.gtceu.hull.tooltip",
                 "You just need §5I§dm§4a§cg§ei§an§ba§3t§7i§1o§5n§r to use this");
 
+        // Simple Generators
+        provider.add("machine.gtceu.combustion_generator.tooltip", "§7Requires flammable Liquids");
+        provider.add("machine.gtceu.gas_turbine.tooltip", "§7Requires flammable Gases");
+        provider.add("machine.gtceu.steam_turbine.tooltip", "§7Converts Steam into EU");
+
         // Transformer
         provider.add("machine.gtceu.transformer.tooltip", "Transforms Energy between voltage tiers");
         provider.add("machine.gtceu.transformer.tooltip_tool_usage",

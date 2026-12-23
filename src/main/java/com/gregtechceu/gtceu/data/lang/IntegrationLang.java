@@ -52,23 +52,56 @@ public class IntegrationLang {
         provider.add("recipeviewer.gtceu.fluid.dep_yield_hover",
                 "The maximum yield of the vein when it is fully depleted");
 
-        // Vein Names
-
-        /*
-         * // TODO This should be replaced with something else
-         * GTRegistries.ORE_VEINS.unfreeze();
-         * GTOres.init();
-         * for (GTOreDefinition oreDefinition : GTRegistries.ORE_VEINS) {
-         * ResourceLocation id = GTRegistries.ORE_VEINS.getKey(oreDefinition);
-         * provider.add(id.toLanguageKey("ore_vein"), FormattingUtil.toEnglishName(id.getPath()));
-         * }
-         * GTRegistries.BEDROCK_FLUID_DEFINITIONS.unfreeze();
-         * GTBedrockFluids.init();
-         * for (BedrockFluidDefinition fluid : GTRegistries.BEDROCK_FLUID_DEFINITIONS) {
-         * ResourceLocation id = GTRegistries.BEDROCK_FLUID_DEFINITIONS.getKey(fluid);
-         * provider.add(id.toLanguageKey("bedrock_fluid"), FormattingUtil.toEnglishName(id.getPath()));
-         * }
-         */
+        // Vein names. These registries are datapack registries, so they are not available while the language provider
+        // runs. Keep the default (English) names here; other languages override them in their lang files.
+        provider.add("ore_vein.gtceu.apatite", "Apatite");
+        provider.add("ore_vein.gtceu.banded_iron", "Banded Iron");
+        provider.add("ore_vein.gtceu.beryllium", "Beryllium");
+        provider.add("ore_vein.gtceu.cassiterite", "Cassiterite");
+        provider.add("ore_vein.gtceu.certus_quartz", "Certus Quartz");
+        provider.add("ore_vein.gtceu.coal", "Coal");
+        provider.add("ore_vein.gtceu.copper", "Copper");
+        provider.add("ore_vein.gtceu.copper_tin", "Copper Tin");
+        provider.add("ore_vein.gtceu.diamond", "Diamond");
+        provider.add("ore_vein.gtceu.end_bauxite", "End Bauxite");
+        provider.add("ore_vein.gtceu.end_magnetite", "End Magnetite");
+        provider.add("ore_vein.gtceu.galena", "Galena");
+        provider.add("ore_vein.gtceu.garnet", "Garnet");
+        provider.add("ore_vein.gtceu.garnet_tin", "Garnet Tin");
+        provider.add("ore_vein.gtceu.iron", "Iron");
+        provider.add("ore_vein.gtceu.lapis", "Lapis");
+        provider.add("ore_vein.gtceu.lubricant", "Lubricant");
+        provider.add("ore_vein.gtceu.magnetite", "Magnetite");
+        provider.add("ore_vein.gtceu.manganese", "Manganese");
+        provider.add("ore_vein.gtceu.mica", "Mica");
+        provider.add("ore_vein.gtceu.mineral_sand", "Mineral Sand");
+        provider.add("ore_vein.gtceu.molybdenum", "Molybdenum");
+        provider.add("ore_vein.gtceu.monazite", "Monazite");
+        provider.add("ore_vein.gtceu.naquadah", "Naquadah");
+        provider.add("ore_vein.gtceu.nether_manganese", "Nether Manganese");
+        provider.add("ore_vein.gtceu.nether_quartz", "Nether Quartz");
+        provider.add("ore_vein.gtceu.nether_redstone", "Nether Redstone");
+        provider.add("ore_vein.gtceu.nickel", "Nickel");
+        provider.add("ore_vein.gtceu.oilsands", "Oilsands");
+        provider.add("ore_vein.gtceu.olivine", "Olivine");
+        provider.add("ore_vein.gtceu.pitchblende", "Pitchblende");
+        provider.add("ore_vein.gtceu.redstone", "Redstone");
+        provider.add("ore_vein.gtceu.saltpeter", "Saltpeter");
+        provider.add("ore_vein.gtceu.salts", "Salts");
+        provider.add("ore_vein.gtceu.sapphire", "Sapphire");
+        provider.add("ore_vein.gtceu.scheelite", "Scheelite");
+        provider.add("ore_vein.gtceu.sheldonite", "Sheldonite");
+        provider.add("ore_vein.gtceu.sulfur", "Sulfur");
+        provider.add("ore_vein.gtceu.tetrahedrite", "Tetrahedrite");
+        provider.add("ore_vein.gtceu.topaz", "Topaz");
+        provider.add("bedrock_fluid.gtceu.heavy_oil_deposit", "Heavy Oil Deposit");
+        provider.add("bedrock_fluid.gtceu.lava_deposit", "Lava Deposit");
+        provider.add("bedrock_fluid.gtceu.light_oil_deposit", "Light Oil Deposit");
+        provider.add("bedrock_fluid.gtceu.natural_gas_deposit", "Natural Gas Deposit");
+        provider.add("bedrock_fluid.gtceu.nether_natural_gas_deposit", "Nether Natural Gas Deposit");
+        provider.add("bedrock_fluid.gtceu.oil_deposit", "Oil Deposit");
+        provider.add("bedrock_fluid.gtceu.raw_oil_deposit", "Raw Oil Deposit");
+        provider.add("bedrock_fluid.gtceu.salt_water_deposit", "Salt Water Deposit");
     }
 
     /** Jade */
