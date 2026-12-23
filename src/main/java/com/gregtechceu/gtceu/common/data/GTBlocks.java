@@ -1439,6 +1439,13 @@ public class GTBlocks {
                     .tag(BlockTags.MINEABLE_WITH_PICKAXE)
                     .blockstate(GTModels.lampModel(dyeColor, false))
                     .item(LampBlockItem::new)
+                    .clientExtension(() -> () -> new IClientItemExtensions() {
+
+                        @Override
+                        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                            return LampItemRenderer.getInstance();
+                        }
+                    })
                     .model((ctx, prov) -> prov.blockItem(ctx::get, "_on")
                             .customLoader(CustomItemRendererWrapperModel.Builder::begin).end())
                     .build()
