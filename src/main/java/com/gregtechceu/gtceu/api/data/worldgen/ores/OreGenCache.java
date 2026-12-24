@@ -41,19 +41,22 @@ public class OreGenCache {
     private final Cache<ChunkPos, List<GeneratedVeinMetadata>> veinMetadataByOrigin = CacheBuilder.newBuilder()
             .maximumSize(veinMetadataCacheSize)
             .expireAfterAccess(30, TimeUnit.SECONDS)
-            .softValues()
+            // These entries contain the block placements for whole veins. Soft references are only cleared when the
+            // JVM is under heavy heap pressure, which lets world generation grow the heap to ~90% and keep it there.
+            // They are a pure cache: weak values can be reclaimed by any GC and regenerated deterministically.
+            .weakValues()
             .build();
 
     private final Cache<ChunkPos, List<GeneratedVein>> generatedVeinsByOrigin = CacheBuilder.newBuilder()
             .maximumSize(oreGenerationCacheSize)
             .expireAfterAccess(30, TimeUnit.SECONDS)
-            .softValues()
+            .weakValues()
             .build();
 
     private final Cache<ChunkPos, List<GeneratedIndicators>> indicatorsByOrigin = CacheBuilder.newBuilder()
             .maximumSize(oreIndicatorCacheSize)
             .expireAfterAccess(30, TimeUnit.SECONDS)
-            .softValues()
+            .weakValues()
             .build();
 
     /**
