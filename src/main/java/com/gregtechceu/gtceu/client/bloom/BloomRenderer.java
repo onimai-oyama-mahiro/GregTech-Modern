@@ -42,7 +42,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 import static com.gregtechceu.gtceu.api.GTValues.MODID_EMBEDDIUM;
 import static com.gregtechceu.gtceu.api.GTValues.MODID_SODIUM;
@@ -60,7 +59,7 @@ public class BloomRenderer {
 
     @Accessors(fluent = true)
     @Getter
-    private static final ScopedValue.Object<Supplier<VertexConsumer>> bloomChunkContext = new ScopedValue.Object<>();
+    private static final ScopedValue.Object<SafeMode.BuildContext> bloomChunkContext = new ScopedValue.Object<>();
 
     public static boolean usesChunkPassBackend() {
         return !SafeMode.enabled() && (isModLoaded(MODID_SODIUM) || isModLoaded(MODID_EMBEDDIUM));
@@ -186,10 +185,13 @@ public class BloomRenderer {
         }
 
         if (TextureMetadataHelper.hasBloom(quad, packedLights)) {
-            Supplier<VertexConsumer> currentVertexConsumer = bloomChunkContext().getValue();
-            if (currentVertexConsumer == null) return;
+            SafeMode.BuildContext buildContext = bloomChunkContext().getValue();
+            if (buildContext == null) return;
 
-            drawConsumer.accept(currentVertexConsumer.get());
+            VertexConsumer vertexConsumer = buildContext.getVertexConsumer();
+            if (vertexConsumer != null) {
+                drawConsumer.accept(vertexConsumer);
+            }
         }
     }
 
@@ -208,13 +210,86 @@ public class BloomRenderer {
         private static final int INITIAL_BUFFER_SIZE = 256 * 1024;
         private static volatile long levelGeneration;
 
-        // it's most likely better to use ConcurrentHashMaps rather than synchronized Long2ObjectMaps for this
-        // even with the boxing overhead
+        // These are only touched on the render thread, except for scheduling and invalidation which also happen there.
         public static Map<SectionPos, VertexBuffer> BLOOM_BUFFERS = new ConcurrentHashMap<>();
+        // Legacy section-keyed builders are still used by the Sodium/Embeddium safe-mode block renderer mixins,
+        // which do not go through SectionCompiler and therefore cannot use a per-compile BuildContext.
         public static Map<SectionPos, BufferBuilder> BLOOM_BUFFER_BUILDERS = new ConcurrentHashMap<>();
         public static Map<SectionPos, ByteBufferBuilder> BLOOM_BYTE_BUFFERS = new ConcurrentHashMap<>();
         private static final Map<SectionPos, Long> BLOOM_BUILD_GENERATIONS = new ConcurrentHashMap<>();
         private static final Map<SectionPos, AABB> BLOOM_BUFFER_BOUNDS = new ConcurrentHashMap<>();
+
+        /**
+         * One section build may be superseded by a newer rebuild task, but the old task keeps running until it
+         * notices cancellation. Build state must therefore be private to each compile task/thread instead of being
+         * shared by {@link SectionPos}. Sharing it lets two threads write the same buffer and corrupt the vertex
+         * counts, which later makes {@link MeshData#sortQuads} read outside the vertex buffer.
+         */
+        public static final class BuildContext implements AutoCloseable {
+
+            private final SectionPos sectionPos;
+            private final long generation;
+            private @Nullable BufferBuilder builder;
+            private @Nullable ByteBufferBuilder byteBuffer;
+            private boolean closed;
+
+            public BuildContext(SectionPos sectionPos) {
+                this.sectionPos = sectionPos;
+                this.generation = levelGeneration;
+            }
+
+            private boolean isFor(SectionPos section) {
+                return this.sectionPos.equals(section);
+            }
+
+            private @Nullable VertexConsumer getVertexConsumer() {
+                if (closed) return null;
+                if (builder == null) {
+                    byteBuffer = new ByteBufferBuilder(
+                            Math.min(GTRenderTypes.bloom().bufferSize(), INITIAL_BUFFER_SIZE));
+                    builder = new BufferBuilder(byteBuffer, GTRenderTypes.bloom().mode(),
+                            GTRenderTypes.bloom().format());
+                }
+                return builder;
+            }
+
+            public void bake(VertexSorting vertexSorting) {
+                if (closed || builder == null) return;
+
+                BufferBuilder currentBuilder = builder;
+                ByteBufferBuilder currentBuffer = byteBuffer;
+                builder = null;
+                byteBuffer = null;
+
+                if (!((BufferBuilderAccessor) currentBuilder).isBuilding()) {
+                    if (currentBuffer != null) {
+                        currentBuffer.close();
+                    }
+                    return;
+                }
+
+                MeshData mesh = currentBuilder.build();
+                if (mesh == null) {
+                    if (currentBuffer != null) {
+                        currentBuffer.close();
+                    }
+                    return;
+                }
+
+                finishBloomBuffer(sectionPos, mesh, currentBuffer, vertexSorting, generation);
+            }
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                builder = null;
+                if (byteBuffer != null) {
+                    byteBuffer.close();
+                    byteBuffer = null;
+                }
+            }
+        }
 
         public static boolean enabled() {
             return GTMixinPlugin.isOptionEnabled(GTEarlyConfig.BLOOM_SAFE_MODE);
@@ -229,15 +304,18 @@ public class BloomRenderer {
             final SectionPos sectionOrigin = SectionPos.of(sectionMinBlock);
 
             event.addRenderer(context -> {
-                if (!BloomRenderer.SafeMode.BLOOM_BUFFER_BUILDERS.containsKey(sectionOrigin)) {
-                    return;
-                }
+                BuildContext buildContext = BloomRenderer.bloomChunkContext().getValue();
+                if (buildContext != null && !buildContext.isFor(sectionOrigin)) return;
 
                 Vector3f camPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().toVector3f();
                 camPos = camPos.sub(sectionMinBlock.getX(), sectionMinBlock.getY(), sectionMinBlock.getZ());
                 VertexSorting vertexSorting = VertexSorting.byDistance(camPos);
 
-                BloomRenderer.SafeMode.bakeBloomChunkBuffers(sectionOrigin, vertexSorting);
+                if (buildContext != null) {
+                    buildContext.bake(vertexSorting);
+                } else {
+                    bakeBloomChunkBuffers(sectionOrigin, vertexSorting);
+                }
             });
         }
 
@@ -296,16 +374,12 @@ public class BloomRenderer {
                     poseStack, frustumMatrix, projectionMatrix, levelRenderer.getTicks(), camera, frustum);
         }
 
-        private static void finishBloomBuffer(SectionPos sectionPos, MeshData mesh, BufferBuilder builder,
-                                              VertexSorting vertexSorting) {
+        private static void finishBloomBuffer(SectionPos sectionPos, MeshData mesh, @Nullable ByteBufferBuilder byteBuffer,
+                                              VertexSorting vertexSorting, long buildGeneration) {
             BLOOM_RENDER_LOCK.writeLock().lock();
             try {
-                BLOOM_BUFFER_BUILDERS.remove(sectionPos);
-
-                ByteBufferBuilder byteBuffer = BLOOM_BYTE_BUFFERS.remove(sectionPos);
-                Long buildGeneration = BLOOM_BUILD_GENERATIONS.remove(sectionPos);
                 long worldGeneration = levelGeneration;
-                boolean isStillCurrent = buildGeneration != null && buildGeneration == worldGeneration;
+                boolean isStillCurrent = buildGeneration == worldGeneration;
                 if (byteBuffer != null && isStillCurrent) {
                     try {
                         mesh.sortQuads(byteBuffer, vertexSorting);
@@ -385,32 +459,36 @@ public class BloomRenderer {
         public static void bakeBloomChunkBuffers(SectionPos sectionPos, VertexSorting vertexSorting) {
             if (!BloomShaderManager.isBloomActive()) return;
 
-            BufferBuilder builder = BLOOM_BUFFER_BUILDERS.get(sectionPos);
-            if (builder == null || !((BufferBuilderAccessor) builder).isBuilding()) {
-                discardBloomBuffer(sectionPos);
-                return;
-            }
+            BLOOM_RENDER_LOCK.writeLock().lock();
+            try {
+                BufferBuilder builder = BLOOM_BUFFER_BUILDERS.get(sectionPos);
+                if (builder == null || !((BufferBuilderAccessor) builder).isBuilding()) {
+                    discardBloomBuffer(sectionPos);
+                    return;
+                }
 
-            MeshData mesh = builder.build();
-            if (mesh == null) {
-                discardBloomBuffer(sectionPos);
-                return;
-            }
+                MeshData mesh = builder.build();
+                if (mesh == null) {
+                    discardBloomBuffer(sectionPos);
+                    return;
+                }
 
-            finishBloomBuffer(sectionPos, mesh, builder, vertexSorting);
+                BLOOM_BUFFER_BUILDERS.remove(sectionPos);
+                ByteBufferBuilder byteBuffer = BLOOM_BYTE_BUFFERS.remove(sectionPos);
+                Long buildGeneration = BLOOM_BUILD_GENERATIONS.remove(sectionPos);
+                finishBloomBuffer(sectionPos, mesh, byteBuffer, vertexSorting,
+                        buildGeneration == null ? -1L : buildGeneration);
+            } finally {
+                BLOOM_RENDER_LOCK.writeLock().unlock();
+            }
         }
 
         private static void discardBloomBuffer(SectionPos sectionPos) {
-            BLOOM_RENDER_LOCK.writeLock().lock();
-            try {
-                BLOOM_BUFFER_BUILDERS.remove(sectionPos);
-                BLOOM_BUILD_GENERATIONS.remove(sectionPos);
-                ByteBufferBuilder byteBuffer = BLOOM_BYTE_BUFFERS.remove(sectionPos);
-                if (byteBuffer != null) {
-                    byteBuffer.close();
-                }
-            } finally {
-                BLOOM_RENDER_LOCK.writeLock().unlock();
+            BLOOM_BUFFER_BUILDERS.remove(sectionPos);
+            BLOOM_BUILD_GENERATIONS.remove(sectionPos);
+            ByteBufferBuilder byteBuffer = BLOOM_BYTE_BUFFERS.remove(sectionPos);
+            if (byteBuffer != null) {
+                byteBuffer.close();
             }
         }
 
@@ -433,9 +511,8 @@ public class BloomRenderer {
                 BLOOM_BUFFERS.clear();
                 BLOOM_BUFFER_BOUNDS.clear();
                 BLOOM_BUILD_GENERATIONS.clear();
-                // Build buffers are intentionally left alone here: a chunk worker may still be writing to them.
-                // Each compile task transfers them to the render thread and closes them after the upload.
-                // A new generation makes any compile that finishes after this point discard its result.
+                // Build buffers live in per-compile contexts and are owned by their compile thread. A new
+                // generation makes those contexts discard their result if the world unloads while they are running.
                 levelGeneration++;
             } finally {
                 BLOOM_RENDER_LOCK.writeLock().unlock();
