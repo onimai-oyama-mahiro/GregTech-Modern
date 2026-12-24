@@ -54,6 +54,13 @@ public class LaserPipeBlockEntity extends PipeBlockEntity<LaserPipeType, LaserPi
         defaultHandler = new LaserNetHandler(net, this, null);
     }
 
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        this.handlers.clear();
+        this.defaultHandler = null;
+    }
+
     public void checkNetwork() {
         if (defaultHandler != null) {
             LaserPipeNet current = getLaserPipeNet();

@@ -148,6 +148,14 @@ public class CableBlockEntity extends PipeBlockEntity<Insulation, WireProperties
         }
     }
 
+    @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        this.handlers.clear();
+        this.defaultHandler = null;
+        unsubscribeHeat();
+    }
+
     private void subscribeHeat() {
         if (this.heatSubs == null) {
             this.heatSubs = subscribeServerTick(this::updateHeat);

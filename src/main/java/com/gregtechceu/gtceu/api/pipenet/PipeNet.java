@@ -72,6 +72,10 @@ public abstract class PipeNet<NodeDataType> implements INBTSerializable<Compound
      */
     public void onPipeConnectionsUpdate() {}
 
+    public void onChunkUnloaded() {
+        onPipeConnectionsUpdate();
+    }
+
     public void onNeighbourUpdate(BlockPos fromPos) {}
 
     public Map<BlockPos, Node<NodeDataType>> getAllNodes() {

@@ -123,6 +123,17 @@ public abstract class PipeBlockEntity<PipeType extends Enum<PipeType> & IPipeTyp
     }
 
     @Override
+    public void onChunkUnloaded() {
+        super.onChunkUnloaded();
+        if (getLevel() instanceof ServerLevel serverLevel) {
+            var net = getPipeBlock().getWorldPipeNet(serverLevel).getNetFromPos(getBlockPos());
+            if (net != null) {
+                net.onChunkUnloaded();
+            }
+        }
+    }
+
+    @Override
     public void clearRemoved() {
         super.clearRemoved();
         coverContainer.onLoad();

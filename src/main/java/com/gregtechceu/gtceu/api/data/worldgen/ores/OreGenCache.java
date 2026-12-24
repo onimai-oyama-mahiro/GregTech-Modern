@@ -56,6 +56,16 @@ public class OreGenCache {
             .softValues()
             .build();
 
+    /**
+     * Drops every per-world value. The caches use soft values, but the owning chunk generator can outlive a world
+     * long enough for those values to pin large amounts of world data. Clear them explicitly when the world unloads.
+     */
+    public void invalidateAll() {
+        veinMetadataByOrigin.invalidateAll();
+        generatedVeinsByOrigin.invalidateAll();
+        indicatorsByOrigin.invalidateAll();
+    }
+
     private List<GeneratedVeinMetadata> getOrCreateVeinMetadata(WorldGenLevel level, ChunkGenerator generator,
                                                                 ChunkPos chunkPos) {
         try {
