@@ -5,8 +5,11 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.common.mui.GTGuiTheme;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -39,11 +42,18 @@ public class GTGuiScreen extends ModularScreen {
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        // JEI draws its overlay backgrounds (including the search-field border) during the background-rendered event.
-        // ModularUI posts that event before drawing its panels, which can hide those backgrounds behind the screen.
-        // Re-post it after the ModularUI panels so JEI can restore its border before drawing the foreground contents.
+        // MUI draws a wrapped container screen itself instead of calling AbstractContainerScreen.render. That skips
+        // ContainerScreenEvent.Render.Background, which JEI uses to draw its overlay backgrounds (including the search
+        // field border). Emit the missed event after the MUI panels so JEI can restore those backgrounds before its
+        // foreground pass. Plain screens still use the regular ScreenEvent.BackgroundRendered path.
         if (GTCEu.isModLoaded(GTValues.MODID_JEI)) {
-            NeoForge.EVENT_BUS.post(new ScreenEvent.BackgroundRendered(getScreenWrapper().wrappedScreen(), graphics));
+            Screen wrappedScreen = getScreenWrapper().wrappedScreen();
+            if (wrappedScreen instanceof AbstractContainerScreen<?> containerScreen) {
+                NeoForge.EVENT_BUS.post(
+                        new ContainerScreenEvent.Render.Background(containerScreen, graphics, mouseX, mouseY));
+            } else {
+                NeoForge.EVENT_BUS.post(new ScreenEvent.BackgroundRendered(wrappedScreen, graphics));
+            }
         }
     }
 }
