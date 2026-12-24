@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.ClientHooks;
@@ -199,12 +200,21 @@ public class BloomRenderer {
     @UtilityClass
     public static class SafeMode {
 
+        /**
+         * Bloom buffers used to be allocated at the full chunk-layer size (4 MiB) for every section, even though most
+         * sections only contain a few emissive quads. {@link ByteBufferBuilder} grows on demand, so start small and let
+         * it expand only for the rare sections that actually need it.
+         */
+        private static final int INITIAL_BUFFER_SIZE = 256 * 1024;
+        private static volatile long levelGeneration;
+
         // it's most likely better to use ConcurrentHashMaps rather than synchronized Long2ObjectMaps for this
         // even with the boxing overhead
         public static Map<SectionPos, VertexBuffer> BLOOM_BUFFERS = new ConcurrentHashMap<>();
         public static Map<SectionPos, BufferBuilder> BLOOM_BUFFER_BUILDERS = new ConcurrentHashMap<>();
         public static Map<SectionPos, ByteBufferBuilder> BLOOM_BYTE_BUFFERS = new ConcurrentHashMap<>();
-        public static Map<SectionPos, MeshData.SortState> BLOOM_BUFFER_SORT_STATES = new ConcurrentHashMap<>();
+        private static final Map<SectionPos, Long> BLOOM_BUILD_GENERATIONS = new ConcurrentHashMap<>();
+        private static final Map<SectionPos, AABB> BLOOM_BUFFER_BOUNDS = new ConcurrentHashMap<>();
 
         public static boolean enabled() {
             return GTMixinPlugin.isOptionEnabled(GTEarlyConfig.BLOOM_SAFE_MODE);
@@ -254,6 +264,10 @@ public class BloomRenderer {
                         // return early if buffer is invalid or has no vertex data
                         continue;
                     }
+                    AABB sectionBounds = BLOOM_BUFFER_BOUNDS.get(sectionPos);
+                    if (sectionBounds != null && !frustum.isVisible(sectionBounds)) {
+                        continue;
+                    }
 
                     if (chunkOffset != null) {
                         chunkOffset.set(sectionPos.minBlockX() - (float) camPos.x(),
@@ -289,16 +303,50 @@ public class BloomRenderer {
                 BLOOM_BUFFER_BUILDERS.remove(sectionPos);
 
                 ByteBufferBuilder byteBuffer = BLOOM_BYTE_BUFFERS.remove(sectionPos);
-                if (byteBuffer != null) {
-                    MeshData.SortState sortState = mesh.sortQuads(byteBuffer, vertexSorting);
-                    assert sortState != null;
-                    BLOOM_BUFFER_SORT_STATES.put(sectionPos, sortState);
+                Long buildGeneration = BLOOM_BUILD_GENERATIONS.remove(sectionPos);
+                long worldGeneration = levelGeneration;
+                boolean isStillCurrent = buildGeneration != null && buildGeneration == worldGeneration;
+                if (byteBuffer != null && isStillCurrent) {
+                    try {
+                        mesh.sortQuads(byteBuffer, vertexSorting);
+                    } catch (RuntimeException | Error e) {
+                        mesh.close();
+                        byteBuffer.close();
+                        throw e;
+                    }
+                }
+                if (!isStillCurrent) {
+                    mesh.close();
+                    if (byteBuffer != null) {
+                        byteBuffer.close();
+                    }
+                    return;
                 }
 
                 RenderCall upload = () -> {
-                    VertexBuffer vertexBuffer = BLOOM_BUFFERS.computeIfAbsent(sectionPos,
-                            $ -> new VertexBuffer(VertexBuffer.Usage.STATIC));
-                    uploadBloomBuffer(mesh, vertexBuffer);
+                    if (buildGeneration != levelGeneration) {
+                        mesh.close();
+                        if (byteBuffer != null) {
+                            byteBuffer.close();
+                        }
+                        return;
+                    }
+                    try {
+                        VertexBuffer vertexBuffer = BLOOM_BUFFERS.computeIfAbsent(sectionPos,
+                                $ -> new VertexBuffer(VertexBuffer.Usage.STATIC));
+                        BLOOM_BUFFER_BOUNDS.computeIfAbsent(sectionPos,
+                                pos -> new AABB(pos.minBlockX(), pos.minBlockY(), pos.minBlockZ(),
+                                        pos.minBlockX() + 16, pos.minBlockY() + 16, pos.minBlockZ() + 16));
+                        uploadBloomBuffer(mesh, vertexBuffer);
+                    } finally {
+                        mesh.close();
+                        // The sorted index data lives in the same native buffer as the vertices. Keep that buffer
+                        // alive until VertexBuffer.upload has copied both buffers to the GPU, then always free it.
+                        // Without this close, every section rebuild leaked a full native allocation.
+                        if (byteBuffer != null) {
+                            byteBuffer.close();
+                        }
+                    }
                 };
                 if (RenderSystem.isOnRenderThread()) {
                     upload.execute();
@@ -322,8 +370,10 @@ public class BloomRenderer {
             BLOOM_RENDER_LOCK.writeLock().lock();
             try {
                 return BLOOM_BUFFER_BUILDERS.computeIfAbsent(sectionPos, $ -> {
+                    BLOOM_BUILD_GENERATIONS.putIfAbsent(sectionPos, levelGeneration);
                     ByteBufferBuilder byteBuffer = BLOOM_BYTE_BUFFERS.computeIfAbsent(sectionPos,
-                            unused -> new ByteBufferBuilder(GTRenderTypes.bloom().bufferSize()));
+                            unused -> new ByteBufferBuilder(
+                                    Math.min(GTRenderTypes.bloom().bufferSize(), INITIAL_BUFFER_SIZE)));
 
                     return new BufferBuilder(byteBuffer, GTRenderTypes.bloom().mode(), GTRenderTypes.bloom().format());
                 });
@@ -336,12 +386,32 @@ public class BloomRenderer {
             if (!BloomShaderManager.isBloomActive()) return;
 
             BufferBuilder builder = BLOOM_BUFFER_BUILDERS.get(sectionPos);
-            if (builder == null || !((BufferBuilderAccessor) builder).isBuilding()) return;
+            if (builder == null || !((BufferBuilderAccessor) builder).isBuilding()) {
+                discardBloomBuffer(sectionPos);
+                return;
+            }
 
             MeshData mesh = builder.build();
-            if (mesh == null) return;
+            if (mesh == null) {
+                discardBloomBuffer(sectionPos);
+                return;
+            }
 
             finishBloomBuffer(sectionPos, mesh, builder, vertexSorting);
+        }
+
+        private static void discardBloomBuffer(SectionPos sectionPos) {
+            BLOOM_RENDER_LOCK.writeLock().lock();
+            try {
+                BLOOM_BUFFER_BUILDERS.remove(sectionPos);
+                BLOOM_BUILD_GENERATIONS.remove(sectionPos);
+                ByteBufferBuilder byteBuffer = BLOOM_BYTE_BUFFERS.remove(sectionPos);
+                if (byteBuffer != null) {
+                    byteBuffer.close();
+                }
+            } finally {
+                BLOOM_RENDER_LOCK.writeLock().unlock();
+            }
         }
 
         /// @return the shader to use for drawing block bloom.
@@ -359,10 +429,14 @@ public class BloomRenderer {
         static void invalidateLevelData() {
             BLOOM_RENDER_LOCK.writeLock().lock();
             try {
+                BLOOM_BUFFERS.values().forEach(VertexBuffer::close);
                 BLOOM_BUFFERS.clear();
-                BLOOM_BUFFER_BUILDERS.clear();
-                BLOOM_BYTE_BUFFERS.clear();
-                BLOOM_BUFFER_SORT_STATES.clear();
+                BLOOM_BUFFER_BOUNDS.clear();
+                BLOOM_BUILD_GENERATIONS.clear();
+                // Build buffers are intentionally left alone here: a chunk worker may still be writing to them.
+                // Each compile task transfers them to the render thread and closes them after the upload.
+                // A new generation makes any compile that finishes after this point discard its result.
+                levelGeneration++;
             } finally {
                 BLOOM_RENDER_LOCK.writeLock().unlock();
             }
@@ -372,10 +446,8 @@ public class BloomRenderer {
             BLOOM_RENDER_LOCK.writeLock().lock();
 
             try {
-                BLOOM_BUFFER_BUILDERS.remove(sectionPos);
-                BLOOM_BYTE_BUFFERS.remove(sectionPos);
-                BLOOM_BUFFER_SORT_STATES.remove(sectionPos);
                 VertexBuffer buffer = BLOOM_BUFFERS.remove(sectionPos);
+                BLOOM_BUFFER_BOUNDS.remove(sectionPos);
 
                 if (buffer != null) {
                     if (!RenderSystem.isOnRenderThread()) {
