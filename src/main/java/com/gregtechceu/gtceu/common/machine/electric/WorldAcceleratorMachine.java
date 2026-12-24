@@ -92,16 +92,20 @@ public class WorldAcceleratorMachine extends TieredEnergyMachine implements ICon
     }
 
     public void updateSubscription() {
-        if (isWorkingEnabled && drainEnergy(true)) {
+        boolean shouldRun = isWorkingEnabled && drainEnergy(true);
+        if (shouldRun) {
             tickSubs = subscribeServerTick(tickSubs, this::update);
+            // The render-state setter ignores no-op updates, so this only reaches the client when the state changes.
             setRenderState(getRenderState().setValue(GTMachineModelProperties.IS_ACTIVE, true));
             if (!active) {
                 active = true;
                 syncDataHolder.markClientSyncFieldDirty("active");
             }
-        } else if (tickSubs != null) {
-            tickSubs.unsubscribe();
-            tickSubs = null;
+        } else {
+            if (tickSubs != null) {
+                tickSubs.unsubscribe();
+                tickSubs = null;
+            }
             setRenderState(getRenderState().setValue(GTMachineModelProperties.IS_ACTIVE, false));
             if (active) {
                 active = false;
@@ -129,9 +133,9 @@ public class WorldAcceleratorMachine extends TieredEnergyMachine implements ICon
                         randomPos.getY() < getLevel().getMinBuildHeight() || !getLevel().isLoaded(randomPos) ||
                         randomPos.equals(getBlockPos()))
                     continue;
-                if (getLevel().getBlockState(randomPos).isRandomlyTicking()) {
-                    getLevel().getBlockState(randomPos).randomTick((ServerLevel) this.getLevel(), randomPos,
-                            GTValues.RNG);
+                var blockState = getLevel().getBlockState(randomPos);
+                if (blockState.isRandomlyTicking()) {
+                    blockState.randomTick((ServerLevel) this.getLevel(), randomPos, GTValues.RNG);
                 }
                 i++;
             }

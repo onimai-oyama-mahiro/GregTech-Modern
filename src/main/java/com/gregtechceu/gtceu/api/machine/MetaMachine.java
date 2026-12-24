@@ -628,6 +628,10 @@ public class MetaMachine extends ManagedSyncBlockEntity implements IGregtechBloc
     }
 
     public void setRenderState(MachineRenderState renderState) {
+        // StateHolder#setValue returns the same instance when the value is unchanged. Avoid resending a block event
+        // (which invalidates the 3x3x3 neighbourhood of sections) for no-op updates, e.g. once per tick from machines
+        // that refresh their active flag from a tick callback.
+        if (this.renderState == renderState) return;
         this.renderState = renderState;
         if (level != null && !level.isClientSide) {
             syncDataHolder.markClientSyncFieldDirty("renderState");
