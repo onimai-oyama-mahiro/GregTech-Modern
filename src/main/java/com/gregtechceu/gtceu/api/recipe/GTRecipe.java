@@ -65,7 +65,6 @@ public class GTRecipe implements Recipe<RecipeInput> {
     @Getter(lazy = true)
     private final @NotNull EnergyStack outputEUt = calculateEUt(tickOutputs);
     public int groupColor;
-    public boolean keepSpoilingProgress;
 
     public GTRecipe(GTRecipeType recipeType,
                     Map<RecipeCapability<?>, List<Content>> inputs,
@@ -81,12 +80,11 @@ public class GTRecipe implements Recipe<RecipeInput> {
                     @NotNull CompoundTag data,
                     int duration, int parallels, int subtickParallels, int batchParallels,
                     @NotNull GTRecipeCategory recipeCategory,
-                    int groupColor,
-                    boolean keepSpoilingProgress) {
+                    int groupColor) {
         this(recipeType, null, inputs, outputs, tickInputs, tickOutputs,
                 inputChanceLogics, outputChanceLogics, tickInputChanceLogics, tickOutputChanceLogics,
                 conditions, ingredientActions, data, duration, parallels, subtickParallels, batchParallels,
-                recipeCategory, groupColor, keepSpoilingProgress);
+                recipeCategory, groupColor);
     }
 
     /**
@@ -103,15 +101,13 @@ public class GTRecipe implements Recipe<RecipeInput> {
                     int duration,
                     GTRecipeSerializer.RecipeParallels allParallels,
                     Optional<GTRecipeCategory> recipeCategory,
-                    int groupColor,
-                    boolean keepSpoilingProgress) {
+                    int groupColor) {
         this(recipeType, null, recipeIO.inputs(), recipeIO.outputs(), recipeIO.tickInputs(), recipeIO.tickOutputs(),
                 recipeIO.inputChanceLogics(), recipeIO.outputChanceLogics(), recipeIO.tickInputChanceLogics(),
                 recipeIO.tickOutputChanceLogics(),
                 conditions, ingredientActions, data, duration, allParallels.parallels(),
                 allParallels.subtickParallels(),
-                allParallels.batchParallels(), recipeCategory.orElseGet(recipeType::getCategory), groupColor,
-                keepSpoilingProgress);
+                allParallels.batchParallels(), recipeCategory.orElseGet(recipeType::getCategory), groupColor);
     }
 
     /**
@@ -132,13 +128,11 @@ public class GTRecipe implements Recipe<RecipeInput> {
                     int duration,
                     List<Integer> allParallels,
                     Optional<GTRecipeCategory> recipeCategory,
-                    int groupColor,
-                    boolean keepSpoilingProgress) {
+                    int groupColor) {
         this(recipeType, null, inputs, outputs, tickInputs, tickOutputs,
                 inputChanceLogics, outputChanceLogics, tickInputChanceLogics, tickOutputChanceLogics,
                 conditions, List.of(), data, duration, allParallels.get(0), allParallels.get(1),
-                allParallels.get(2), recipeCategory.orElseGet(recipeType::getCategory), groupColor,
-                keepSpoilingProgress);
+                allParallels.get(2), recipeCategory.orElseGet(recipeType::getCategory), groupColor);
     }
 
     /**
@@ -159,12 +153,10 @@ public class GTRecipe implements Recipe<RecipeInput> {
                     @NotNull CompoundTag data,
                     int duration,
                     @NotNull GTRecipeCategory recipeCategory,
-                    int groupColor,
-                    boolean keepSpoilingProgress) {
+                    int groupColor) {
         this(recipeType, id, inputs, outputs, tickInputs, tickOutputs,
                 inputChanceLogics, outputChanceLogics, tickInputChanceLogics, tickOutputChanceLogics,
-                conditions, ingredientActions, data, duration, 1, 1, 1, recipeCategory, groupColor,
-                keepSpoilingProgress);
+                conditions, ingredientActions, data, duration, 1, 1, 1, recipeCategory, groupColor);
     }
 
     public GTRecipe(GTRecipeType recipeType,
@@ -180,11 +172,10 @@ public class GTRecipe implements Recipe<RecipeInput> {
                     @NotNull CompoundTag data,
                     int duration,
                     @NotNull GTRecipeCategory recipeCategory,
-                    int groupColor,
-                    boolean keepSpoilingProgress) {
+                    int groupColor) {
         this(recipeType, null, inputs, outputs, tickInputs, tickOutputs,
                 inputChanceLogics, outputChanceLogics, tickInputChanceLogics, tickOutputChanceLogics,
-                conditions, List.of(), data, duration, recipeCategory, groupColor, keepSpoilingProgress);
+                conditions, List.of(), data, duration, recipeCategory, groupColor);
     }
 
     public GTRecipe(GTRecipeType recipeType,
@@ -201,8 +192,7 @@ public class GTRecipe implements Recipe<RecipeInput> {
                     List<?> ingredientActions,
                     @NotNull CompoundTag data,
                     int duration, int parallels, int subtickParallels, int batchParallels,
-                    GTRecipeCategory recipeCategory, int groupColor,
-                    boolean keepSpoilingProgress) {
+                    GTRecipeCategory recipeCategory, int groupColor) {
         this.recipeType = recipeType;
         this.id = id;
 
@@ -225,7 +215,6 @@ public class GTRecipe implements Recipe<RecipeInput> {
         this.batchParallels = batchParallels;
         this.recipeCategory = recipeCategory;
         this.groupColor = groupColor;
-        this.keepSpoilingProgress = keepSpoilingProgress;
     }
 
     public GTRecipe copy() {
@@ -244,7 +233,7 @@ public class GTRecipe implements Recipe<RecipeInput> {
                 new HashMap<>(tickInputChanceLogics), new HashMap<>(tickOutputChanceLogics),
                 new ArrayList<>(conditions),
                 new ArrayList<>(ingredientActions), data, duration, parallels, subtickParallels, batchParallels,
-                recipeCategory, groupColor, keepSpoilingProgress);
+                recipeCategory, groupColor);
         if (modifyDuration) {
             copied.duration = modifier.apply(this.duration);
         }
@@ -260,7 +249,7 @@ public class GTRecipe implements Recipe<RecipeInput> {
                 new HashMap<>(inputChanceLogics), new HashMap<>(outputChanceLogics),
                 new HashMap<>(tickInputChanceLogics), new HashMap<>(tickOutputChanceLogics),
                 new ArrayList<>(conditions),
-                new ArrayList<>(ingredientActions), data, duration, recipeCategory, groupColor, keepSpoilingProgress);
+                new ArrayList<>(ingredientActions), data, duration, recipeCategory, groupColor);
         copied.ocLevel = ocLevel;
         copied.parallels = parallels;
         copied.batchParallels = batchParallels;

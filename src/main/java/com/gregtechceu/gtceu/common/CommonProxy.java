@@ -16,12 +16,9 @@ import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.WorldGenLayers;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockfluid.BedrockFluidDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
-import com.gregtechceu.gtceu.api.events.ContentModificationEvent;
-import com.gregtechceu.gtceu.api.events.RegisterSpoilablesEvent;
 import com.gregtechceu.gtceu.api.item.IComponentItem;
 import com.gregtechceu.gtceu.api.item.IGTTool;
 import com.gregtechceu.gtceu.api.item.MetaMachineItem;
-import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.misc.forge.QuantumFluidHandlerItemStack;
 import com.gregtechceu.gtceu.api.mui.factory.CoverUIFactory;
@@ -81,7 +78,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -202,7 +198,6 @@ public class CommonProxy {
         CustomBlockRotations.init();
         SyncedKeyMappings.init();
         MachineOwner.init();
-        SpoilUtils.initSpoilage(modBus);
 
         GTCreativeModeTabs.init();
         GTAttachmentTypes.init(modBus);
@@ -282,50 +277,6 @@ public class CommonProxy {
         } else if (event.getRegistryKey() == Registries.BLOCK_ENTITY_TYPE) {
             GTBlockEntities.init();
         }
-    }
-
-    @SubscribeEvent
-    public static void addSpoilTransferModifier(ContentModificationEvent.Machine event) {
-        if (!SpoilUtils.spoilageEnabled()) return;
-        event.getBuilder().addRecipeModifier(GTRecipeModifiers.SPOILAGE_TRANSFER);
-    }
-
-    @SubscribeEvent
-    public static void registerSpoilables(RegisterSpoilablesEvent event) {
-        if (GTCEu.isDev()) {
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_2)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_1);
-            event.getBuilder()
-                    .ticks(40)
-                    .result(GTItems.SPOILABLE_3)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_2);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_4)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_3);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(GTItems.SPOILABLE_5)
-                    .build()
-                    .attachTo(GTItems.SPOILABLE_4);
-            event.getBuilder()
-                    .ticks(10)
-                    .result(Items.DRAGON_EGG)
-                    .result(EntityType.PIG)
-                    .multiplyResult(3)
-                    .build()
-                    .attachTo(GTItems.ENTITY_SPOILABLE);
-        }
-        event.getBuilder()
-                .ticks(20 * 60 * 30)
-                .result(Items.GOLDEN_CARROT)
-                .build()
-                .attachTo(GTItems.MAGNETIC_GOLDEN_CARROT);
     }
 
     @SubscribeEvent

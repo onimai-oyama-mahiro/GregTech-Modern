@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.api.capability;
 
 import com.gregtechceu.gtceu.api.item.module.IModularItem;
-import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
 import com.gregtechceu.gtceu.api.machine.trait.recipe.RecipeLogic;
 import com.gregtechceu.gtceu.common.capability.MedicalConditionTracker;
 import com.gregtechceu.gtceu.common.data.GTAttachmentTypes;
@@ -121,10 +120,5 @@ public class GTCapabilityHelper {
     @Nullable
     public static IModularItem getModularItem(ItemStack stack) {
         return stack.getCapability(GTCapability.CAPABILITY_MODULAR_ITEM);
-    }
-
-    @Nullable
-    public static ISpoilableItem getSpoilable(ItemStack stack) {
-        return stack.getCapability(GTCapability.CAPABILITY_SPOILABLE_ITEM);
     }
 }

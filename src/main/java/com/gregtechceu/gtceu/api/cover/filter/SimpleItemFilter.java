@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.api.cover.filter;
 
-import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
-import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.cover.data.TransferMode;
 import com.gregtechceu.gtceu.common.data.GTItems;
@@ -76,8 +74,6 @@ public class SimpleItemFilter extends Filter<ItemStack> {
         int i = 0;
         for (ItemStack item : items) {
             filter.matches[i] = item.copy();
-            ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(filter.matches[i]);
-            if (spoilable != null) spoilable.freezeSpoiling();
             i++;
         }
         filter.updateAndSaveFilter();

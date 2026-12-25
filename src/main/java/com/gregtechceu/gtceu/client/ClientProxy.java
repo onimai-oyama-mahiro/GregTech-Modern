@@ -91,8 +91,6 @@ public class ClientProxy {
     @SubscribeEvent
     public static void onRegisterItemDecorations(RegisterItemDecorationsEvent event) {
         for (Item item : BuiltInRegistries.ITEM) {
-            event.register(item, SpoilProgressDecorator.INSTANCE);
-
             if (item instanceof IComponentItem) {
                 event.register(item, GTComponentItemDecorator.INSTANCE);
             }

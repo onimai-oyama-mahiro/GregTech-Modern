@@ -1,13 +1,9 @@
 package com.gregtechceu.gtceu.api.machine.trait.notifiable;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
-import com.gregtechceu.gtceu.api.item.spoilage.ISpoilableItem;
-import com.gregtechceu.gtceu.api.item.spoilage.SpoilContext;
-import com.gregtechceu.gtceu.api.item.spoilage.SpoilUtils;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
@@ -148,8 +144,6 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
                             visited[slot] = extracted.copyWithCount(count - extracted.getCount());
                             if (!simulate) {
                                 ItemStack copied = extracted.copy();
-                                ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(copied);
-                                if (spoilable != null) spoilable.freezeSpoiling();
                                 if (machine instanceof MultiblockPartMachine partMachine) {
                                     for (MultiblockControllerMachine controller : partMachine.getControllers()) {
                                         RecipeLogic logic = controller.getTrait(RecipeLogic.class);
@@ -169,11 +163,6 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
                 } else { // IO.OUT
                     ItemStack output = items[0].copyWithCount(amount);
 
-                    ISpoilableItem spoilable = GTCapabilityHelper.getSpoilable(output);
-                    if (spoilable != null) {
-                        spoilable.updateFreshness(SpoilContext.EMPTY, true);
-                    }
-
                     if (recipe != null) recipe.mutateOutput(output);
                     // Only try this slot if not visited or if visited with the same type of item
                     if (cached == null || ItemStack.isSameItemSameComponents(cached, output)) {
@@ -181,7 +170,6 @@ public class NotifiableItemStackHandler extends NotifiableRecipeHandlerTrait<Siz
                             var remainder = recipe == null ? null :
                                     getActioned(storage, slot, recipe.ingredientActions);
                             if (remainder == null) {
-                                if (spoilable != null) SpoilUtils.mergeSpoilables(output, storage.getStackInSlot(slot));
                                 remainder = storage.insertItem(slot, output, simulate);
                             }
                             if (remainder.getCount() < amount) {

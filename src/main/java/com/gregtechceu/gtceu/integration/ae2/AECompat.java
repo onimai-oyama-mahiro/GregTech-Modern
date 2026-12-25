@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.integration.ae2;
 
 import com.gregtechceu.gtceu.api.item.ComponentItem;
 import com.gregtechceu.gtceu.api.item.component.IItemComponent;
-import com.gregtechceu.gtceu.api.item.spoilage.BlockSpoilTicker;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.behavior.TerminalBehavior;
 
@@ -12,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import appeng.api.features.GridLinkables;
 import appeng.api.features.IGridLinkableHandler;
 import appeng.api.ids.AEComponents;
-import appeng.block.AEBaseBlock;
 
 public class AECompat {
 
@@ -20,8 +18,6 @@ public class AECompat {
 
     public static void init() {
         GridLinkables.register(GTItems.TERMINAL.get(), TERMINAL_LINKABLE_HANDLER);
-
-        BlockSpoilTicker.blacklistBlockClass(AEBaseBlock.class);
     }
 
     private static class LinkableHandler implements IGridLinkableHandler {

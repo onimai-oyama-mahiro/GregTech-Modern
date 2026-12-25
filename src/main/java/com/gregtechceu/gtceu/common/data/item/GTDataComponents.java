@@ -166,15 +166,6 @@ public class GTDataComponents {
                     builder -> builder.persistent(UUIDUtil.CODEC)
                             .networkSynchronized(UUIDUtil.STREAM_CODEC));
 
-    // Spoilage
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> SPOILABLE_CREATION_TIME = DATA_COMPONENTS
-            .registerComponentType("spoilable_creation_time",
-                    builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
-
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> FROZEN_SPOILABLE_REMAINING_TIME = DATA_COMPONENTS
-            .registerComponentType("frozen_spoilable_remaining_time",
-                    builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
-
     // Filters
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleFluidFilter>> SIMPLE_FLUID_FILTER = DATA_COMPONENTS
