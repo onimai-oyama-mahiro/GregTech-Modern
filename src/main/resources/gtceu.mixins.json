@@ -39,6 +39,7 @@
         "client.bloom.QuadLighterMixin",
         "client.bloom.SectionCompilerMixin",
         "client.mui.RichTooltipMixin",
+        "client.mui.InventoryTypesMixin",
         "dev.client.KeyboardHandlerMixin"
     ],
     "mixins": [
