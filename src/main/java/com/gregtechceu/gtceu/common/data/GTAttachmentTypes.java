@@ -28,10 +28,14 @@ public class GTAttachmentTypes {
                 return null;
             }).build());
 
+    /**
+     * Kept only so worlds created by older releases can read and discard their saved spoilage ticks.
+     * The tick container itself is transient now.
+     */
     @ApiStatus.Internal
-    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LevelChunkTicks<Block>>> SPOILAGE_CHUNK_TICKS = ATTACHMENT_TYPES
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<LevelChunkTicks<Block>>> LEGACY_SPOILAGE_CHUNK_TICKS = ATTACHMENT_TYPES
             .register("spoilage_chunk_ticks", () -> AttachmentType.builder(() -> new LevelChunkTicks<Block>())
-                    .serialize(BlockSpoilTicker.ChunkTickSerializer.INSTANCE).build());
+                    .serialize(BlockSpoilTicker.LegacyChunkTickSerializer.INSTANCE).build());
 
     public static void init(IEventBus modBus) {
         ATTACHMENT_TYPES.register(modBus);

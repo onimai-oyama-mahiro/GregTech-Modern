@@ -2,20 +2,19 @@ package com.gregtechceu.gtceu.api.item.spoilage;
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
-import com.gregtechceu.gtceu.common.data.GTAttachmentTypes;
+import com.gregtechceu.gtceu.common.block.ItemPipeBlock;
 import com.gregtechceu.gtceu.utils.GTUtil;
 import com.gregtechceu.gtceu.utils.LevelAttached;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.ticks.*;
@@ -24,7 +23,6 @@ import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import lombok.Getter;
@@ -45,7 +43,8 @@ public class BlockSpoilTicker {
     public static final long UPDATE_FREQUENCY = 10;
     public static final long INITIAL_TICK_DELAY = 5;
 
-    private static final Set<Class<? extends Block>> BLACKLISTED_BLOCKS = ReferenceOpenHashSet.of(MetaMachineBlock.class);
+    private static final Set<Class<? extends Block>> BLACKLISTED_BLOCKS = ReferenceOpenHashSet
+            .of(MetaMachineBlock.class, ItemPipeBlock.class);
 
     public static BlockSpoilTicker get(ServerLevel level) {
         return TICKERS.get(level);
@@ -145,7 +144,9 @@ public class BlockSpoilTicker {
 
     @ApiStatus.Internal
     public void chunkLoaded(LevelChunk chunk) {
-        this.blockTicks.addContainer(chunk.getPos(), chunk.getData(GTAttachmentTypes.SPOILAGE_CHUNK_TICKS));
+        // This is a transient set of scheduled ticks, not world data. Rebuilding it from the chunk's
+        // containers on load is cheaper than serializing a tick list into every saved chunk.
+        this.blockTicks.addContainer(chunk.getPos(), new LevelChunkTicks<>());
     }
 
     @ApiStatus.Internal
@@ -155,35 +156,39 @@ public class BlockSpoilTicker {
 
     @ApiStatus.Internal
     public void unpackChunkTicks(LevelChunk chunk) {
-        chunk.getData(GTAttachmentTypes.SPOILAGE_CHUNK_TICKS).unpack(this.level.getGameTime());
+        // Item handlers live on block entities. Scanning all ~100k block states in a chunk just to
+        // find those few handlers was one of the hottest server-thread paths during chunk ticks.
+        for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+            BlockState state = blockEntity.getBlockState();
+            if (!canAddBlockTicker(state)) continue;
 
-        // add any tickers we didn't previously know of
-        chunk.findBlocks(BlockSpoilTicker::canAddBlockTicker, (state, pos) -> {
-            return canAddBlockTicker(state) && !this.blockTicks.hasScheduledTick(pos, state.getBlock());
-        }, (pos, state) -> {
-            this.innerScheduleInitialTick(state.getBlock(), pos);
-        });
+            BlockPos pos = blockEntity.getBlockPos();
+            if (!this.blockTicks.hasScheduledTick(pos, state.getBlock())) {
+                this.innerScheduleInitialTick(state.getBlock(), pos);
+            }
+        }
     }
 
     private boolean isPositionTickingWithEntitiesLoaded(long chunkPos) {
         return level.areEntitiesLoaded(chunkPos) && level.getChunkSource().isPositionTicking(chunkPos);
     }
 
-    public static class ChunkTickSerializer implements IAttachmentSerializer<ListTag, LevelChunkTicks<Block>> {
+    /**
+     * Reads (and then discards on the next save) ticks persisted by older GTM versions. Keeping the
+     * serializer registered avoids unknown-attachment warnings when loading those worlds.
+     */
+    public static class LegacyChunkTickSerializer implements IAttachmentSerializer<ListTag, LevelChunkTicks<Block>> {
 
-        public static final ChunkTickSerializer INSTANCE = new ChunkTickSerializer();
+        public static final LegacyChunkTickSerializer INSTANCE = new LegacyChunkTickSerializer();
 
         @Override
         public LevelChunkTicks<Block> read(IAttachmentHolder holder, ListTag tag, HolderLookup.Provider provider) {
-            if (!(holder instanceof LevelChunk chunk)) return new LevelChunkTicks<>();
-            return LevelChunkTicks.load(tag, v -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(v)), chunk.getPos());
+            return new LevelChunkTicks<>();
         }
 
         @Override
         public @Nullable ListTag write(LevelChunkTicks<Block> attachment, HolderLookup.Provider provider) {
-            var server = ServerLifecycleHooks.getCurrentServer();
-            if (server == null) return null;
-            return attachment.save(server.overworld().getGameTime(), v -> BuiltInRegistries.BLOCK.getKey(v).toString());
+            return null;
         }
     }
 }
