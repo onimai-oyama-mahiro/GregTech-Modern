@@ -24,6 +24,9 @@ import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
+import static com.gregtechceu.gtceu.api.GTValues.MODID_ACEDIUM;
+import static com.gregtechceu.gtceu.core.config.GTEarlyConfig.isModLoaded;
+
 public final class GTSodiumCompat {
 
     private static volatile TerrainRenderPass[] cachedDefaultPasses;
@@ -85,6 +88,10 @@ public final class GTSodiumCompat {
     }
 
     private static TerrainRenderPass[] combineRenderPasses(TerrainRenderPass[] defaultPasses) {
+        // Acedium requires Sodium's exact default pass layout. Keep its geometry packaging valid
+        // even if another custom pass becomes active in the future.
+        if (isModLoaded(MODID_ACEDIUM)) return defaultPasses;
+
         TerrainRenderPass[] customPasses = CustomChunkRenderPassRegistry.activePasses().stream()
                 .map(pass -> getCustomRenderPass(pass.renderType()))
                 .filter(pass -> Arrays.stream(defaultPasses).noneMatch(existing -> existing == pass))

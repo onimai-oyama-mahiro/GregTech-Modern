@@ -124,6 +124,7 @@ public class GTValues {
             MODID_OCULUS = "oculus",
             MODID_SODIUM = "sodium",
             MODID_EMBEDDIUM = "embeddium",
+            MODID_ACEDIUM = "acedium",
             MODID_OPTIFINE = "optifine",
             MODID_CREATE = "create",
             MODID_CURIOS = "curios",

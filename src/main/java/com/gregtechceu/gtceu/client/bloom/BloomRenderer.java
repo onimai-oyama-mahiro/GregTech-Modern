@@ -43,6 +43,7 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
 
+import static com.gregtechceu.gtceu.api.GTValues.MODID_ACEDIUM;
 import static com.gregtechceu.gtceu.api.GTValues.MODID_EMBEDDIUM;
 import static com.gregtechceu.gtceu.api.GTValues.MODID_SODIUM;
 import static com.gregtechceu.gtceu.client.bloom.BloomShaderManager.BLOOM_TARGET;
@@ -62,13 +63,20 @@ public class BloomRenderer {
     private static final ScopedValue.Object<SafeMode.BuildContext> bloomChunkContext = new ScopedValue.Object<>();
 
     public static boolean usesChunkPassBackend() {
-        return !SafeMode.enabled() && (isModLoaded(MODID_SODIUM) || isModLoaded(MODID_EMBEDDIUM));
+        // Acedium cannot consume additional Sodium chunk render passes. Do not select the
+        // chunk-pass backend while it is installed; renderBloom() also disables bloom capture there.
+        return !SafeMode.enabled() && (isModLoaded(MODID_SODIUM) || isModLoaded(MODID_EMBEDDIUM)) &&
+                !isModLoaded(MODID_ACEDIUM);
     }
 
     @ApiStatus.Internal
     static void renderBloom(Camera camera, PoseStack poseStack, Frustum frustum,
                             Matrix4f frustumMatrix, Matrix4f projectionMatrix, float partialTicks,
                             LevelRenderer levelRenderer, ProfilerFiller profilerFiller) {
+        // GTM's chunk bloom depends on extra Sodium render passes (or the safe-mode geometry path
+        // which Sodium never bakes). Acedium requires Sodium's default pass layout, so leave bloom
+        // off while it is installed instead of risking a pass-layout crash or orphaned native buffers.
+        if (isModLoaded(MODID_ACEDIUM)) return;
         if (!BloomShaderManager.isBloomActive()) return;
 
         Vec3 camPos = camera.getPosition();

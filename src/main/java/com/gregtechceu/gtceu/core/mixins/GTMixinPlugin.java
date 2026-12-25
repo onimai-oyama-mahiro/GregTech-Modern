@@ -14,12 +14,14 @@ import java.io.File;
 import java.util.*;
 
 import static com.gregtechceu.gtceu.core.config.GTEarlyConfig.OPTIFINE_PRESENT;
+import static com.gregtechceu.gtceu.core.config.GTEarlyConfig.isModLoaded;
 
 public class GTMixinPlugin implements IMixinConfigPlugin {
 
     public static final Logger LOGGER = LogManager.getLogger("GregTechCEu");
 
     public static final String MIXIN_PACKAGE_ROOT = "com.gregtechceu.gtceu.core.mixins.";
+    private static final boolean ACEDIUM_PRESENT = isModLoaded("acedium");
 
     public static @UnknownNullability GTEarlyConfig CONFIG = null;
 
@@ -50,6 +52,15 @@ public class GTMixinPlugin implements IMixinConfigPlugin {
         }
 
         String mixin = mixinClassName.substring(MIXIN_PACKAGE_ROOT.length());
+
+        if (ACEDIUM_PRESENT) {
+            // Acedium's Sodium compatibility layer requires the vanilla pass layout. Force the
+            // bloom/custom-pass path off and skip every mixin that extends Sodium's render passes.
+            if (mixin.startsWith("client.bloom.normal.") || mixin.startsWith("client.bloom.safemode.") ||
+                    mixin.startsWith("client.customchunk.")) {
+                return false;
+            }
+        }
 
         if (!isOptionEnabled(mixin)) {
             return false;
