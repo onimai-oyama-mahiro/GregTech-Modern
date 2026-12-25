@@ -57,6 +57,14 @@ public class GrassPathBehavior implements IToolBehavior<GrassPathBehavior> {
         ItemStack stack = context.getItemInHand();
         AoESymmetrical aoeDefinition = ToolHelper.getAoEDefinition(stack);
 
+        if (level.isClientSide) {
+            // As with hoeing and harvesting, let the server change the blocks and send the updates.
+            // Predicting every AOE position on the client can be rolled back by vanilla's block
+            // prediction acknowledgement before the server's updates arrive.
+            return level.isEmptyBlock(pos.above()) && isBlockPathConvertible(context) ? InteractionResult.SUCCESS :
+                    InteractionResult.PASS;
+        }
+
         List<BlockPos> blocks;
         // only attempt to till if the center block is tillable
         if (level.isEmptyBlock(pos.above()) && isBlockPathConvertible(context)) {
@@ -84,7 +92,7 @@ public class GrassPathBehavior implements IToolBehavior<GrassPathBehavior> {
 
         if (pathed) {
             level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.CONSUME;
         }
         return InteractionResult.PASS;
     }

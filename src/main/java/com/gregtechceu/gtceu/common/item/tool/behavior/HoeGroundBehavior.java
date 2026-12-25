@@ -55,6 +55,14 @@ public class HoeGroundBehavior implements IToolBehavior<HoeGroundBehavior> {
         ItemStack stack = context.getItemInHand();
         AoESymmetrical aoeDefinition = ToolHelper.getAoEDefinition(stack);
 
+        if (level.isClientSide) {
+            // Only the server mutates the blocks. If the client predicted the complete AOE and the
+            // server acknowledged the interaction before all block updates were handled, vanilla
+            // would restore every predicted position to the pre-use state. Letting the server send
+            // the authoritative updates avoids that flash and keeps durability rolls server-side.
+            return isBlockTillable(context) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
+
         List<BlockPos> blocks;
         // only attempt to till if the center block is tillable
         if (isBlockTillable(context)) {
@@ -80,7 +88,7 @@ public class HoeGroundBehavior implements IToolBehavior<HoeGroundBehavior> {
 
         if (tilled) {
             level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.CONSUME;
         }
         return InteractionResult.PASS;
     }

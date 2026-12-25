@@ -482,8 +482,9 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
 
     default InteractionResult definition$onItemUseFirst(ItemStack stack, UseOnContext context) {
         for (IToolBehavior<?> behavior : getBehaviorsComponent(stack).behaviors().values()) {
-            if (behavior.onItemUseFirst(stack, context) == InteractionResult.SUCCESS) {
-                return InteractionResult.SUCCESS;
+            InteractionResult result = behavior.onItemUseFirst(stack, context);
+            if (result.consumesAction()) {
+                return result;
             }
         }
 
@@ -493,8 +494,12 @@ public interface IGTTool extends IUIHolder<PlayerInventoryGuiData<?>>, ItemLike 
     default InteractionResult definition$onItemUse(UseOnContext context) {
         ItemStack stack = context.getItemInHand();
         for (IToolBehavior<?> behavior : getBehaviorsComponent(stack).behaviors().values()) {
-            if (behavior.onItemUse(context) == InteractionResult.SUCCESS) {
-                return InteractionResult.SUCCESS;
+            InteractionResult result = behavior.onItemUse(context);
+            // sidedSuccess() is SUCCESS on the client and CONSUME on the server. Returning only
+            // SUCCESS here made server-side behaviors fall through to the next behavior (or PASS),
+            // so the two sides could apply different AOE effects.
+            if (result != InteractionResult.PASS) {
+                return result;
             }
         }
 

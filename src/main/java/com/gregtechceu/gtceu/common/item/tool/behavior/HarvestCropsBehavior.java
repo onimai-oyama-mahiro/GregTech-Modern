@@ -52,6 +52,13 @@ public class HarvestCropsBehavior implements IToolBehavior<HarvestCropsBehavior>
         ItemStack stack = context.getItemInHand();
         AoESymmetrical aoeDefinition = ToolHelper.getAoEDefinition(stack);
 
+        if (level.isClientSide) {
+            // Keep the client from mutating and damaging the tool. The server owns the harvest and
+            // sends the resulting block updates; client-side prediction here was rolled back on
+            // acknowledgement and left only the targeted block visually updated.
+            return hasHarvestableCrop(context, aoeDefinition) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        }
+
         List<BlockPos> blocks;
         if (aoeDefinition.isZero()) {
             blocks = List.of(pos);
@@ -70,7 +77,21 @@ public class HarvestCropsBehavior implements IToolBehavior<HarvestCropsBehavior>
             if (stack.isEmpty()) break;
         }
 
-        return harvested ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
+        return harvested ? InteractionResult.CONSUME : InteractionResult.PASS;
+    }
+
+    private static boolean hasHarvestableCrop(UseOnContext context, AoESymmetrical aoeDefinition) {
+        Level level = context.getLevel();
+        if (isBlockCrops(context) && isMature(level.getBlockState(context.getClickedPos()))) {
+            return true;
+        }
+        if (aoeDefinition.isZero()) return false;
+        return ToolHelper.iterateAoE(aoeDefinition, HarvestCropsBehavior::isBlockCrops, context).stream()
+                .anyMatch(pos -> isMature(level.getBlockState(pos)));
+    }
+
+    private static boolean isMature(BlockState state) {
+        return state.getBlock() instanceof CropBlock cropBlock && cropBlock.isMaxAge(state);
     }
 
     private static boolean isBlockCrops(UseOnContext context) {
