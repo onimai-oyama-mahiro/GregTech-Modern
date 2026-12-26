@@ -62,6 +62,7 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.DUMMY_RECIPES;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.STEAM_BOILER_RECIPES;
 import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.*;
 import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.ALL_TIERS;
+import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.HULL_TIERS;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
@@ -199,7 +200,7 @@ public class GTMachines {
                     .lang("%s§f Machine Hull".formatted(VNF[tier]))
                     .tooltips(Component.translatable("machine.gtceu.hull.tooltip"))
                     .register(),
-            ALL_TIERS);
+            HULL_TIERS);
 
     public static final MachineEntry<MachineDefinition>[] ELECTRIC_FURNACE = new SimpleMachineBuilder(REGISTRATE,
             "electric_furnace",

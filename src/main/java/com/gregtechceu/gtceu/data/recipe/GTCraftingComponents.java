@@ -283,8 +283,7 @@ public class GTCraftingComponents {
                 .add(MV, GTMachines.HULL[MV].asStack())
                 .add(HV, GTMachines.HULL[HV].asStack())
                 .add(EV, GTMachines.HULL[EV].asStack())
-                // The IV battery buffer is the one retained IV+ machine; build it with an EV hull.
-                .add(IV, GTMachines.HULL[EV].asStack());
+                .add(IV, GTMachines.HULL[IV].asStack());
 
         CASING = CraftingComponent.of("casing", GTBlocks.MACHINE_CASING_ULV.asStack())
                 .add(ULV, GTBlocks.MACHINE_CASING_ULV.asStack())

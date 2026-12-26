@@ -237,20 +237,20 @@ public final class CustomToolRecipes {
                     'D', GTItems.COVER_SCREEN.asStack(),
                     'C', CustomTags.MV_CIRCUITS,
                     'B', batteryItem.asStack());
-        }
 
-        for (ItemEntry<? extends Item> batteryItem : batteryItems.get(HV)) {
             VanillaRecipeHelper.addShapedEnergyTransferRecipe(provider, true, false, true,
                     "prospector_hv_" + batteryItem.getId().getPath(),
                     Ingredient.of(batteryItem), GTItems.PROSPECTOR_HV.asStack(),
                     "EPS", "CDC", "PBP",
-                    'E', GTItems.EMITTER_HV.asStack(),
-                    'P', new MaterialEntry(plate, GTMaterials.StainlessSteel),
-                    'S', GTItems.SENSOR_HV.asStack(),
+                    'E', GTItems.EMITTER_MV.asStack(),
+                    'P', new MaterialEntry(plate, GTMaterials.Aluminium),
+                    'S', GTItems.SENSOR_MV.asStack(),
                     'D', GTItems.COVER_SCREEN.asStack(),
-                    'C', CustomTags.HV_CIRCUITS,
+                    'C', CustomTags.MV_CIRCUITS,
                     'B', batteryItem.asStack());
+        }
 
+        for (ItemEntry<? extends Item> batteryItem : batteryItems.get(HV)) {
             VanillaRecipeHelper.addShapedEnergyTransferRecipe(provider, true, false, true,
                     "hv_magnet_" + batteryItem.getId().getPath(),
                     Ingredient.of(batteryItem), GTItems.ITEM_MAGNET_HV.asStack(),
@@ -259,18 +259,16 @@ public final class CustomToolRecipes {
                     'P', new MaterialEntry(plate, GTMaterials.StainlessSteel),
                     'C', new MaterialEntry(cableGtSingle, GTMaterials.Gold),
                     'B', batteryItem.asStack());
-        }
 
-        for (ItemEntry<? extends Item> batteryItem : batteryItems.get(LuV)) {
             VanillaRecipeHelper.addShapedEnergyTransferRecipe(provider, true, false, true,
                     "prospector_luv_" + batteryItem.getId().getPath(),
                     Ingredient.of(batteryItem), GTItems.PROSPECTOR_LuV.asStack(),
                     "EPS", "CDC", "PBP",
-                    'E', GTItems.EMITTER_LuV.asStack(),
-                    'P', new MaterialEntry(plate, GTMaterials.RhodiumPlatedPalladium),
-                    'S', GTItems.SENSOR_LuV.asStack(),
+                    'E', GTItems.EMITTER_HV.asStack(),
+                    'P', new MaterialEntry(plate, GTMaterials.StainlessSteel),
+                    'S', GTItems.SENSOR_HV.asStack(),
                     'D', GTItems.COVER_SCREEN.asStack(),
-                    'C', CustomTags.LuV_CIRCUITS,
+                    'C', CustomTags.HV_CIRCUITS,
                     'B', batteryItem.asStack());
         }
     }

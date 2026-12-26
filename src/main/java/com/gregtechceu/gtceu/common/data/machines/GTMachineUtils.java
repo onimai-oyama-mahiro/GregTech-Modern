@@ -106,13 +106,15 @@ import static com.gregtechceu.gtceu.utils.lang.FormattingUtil.toEnglishName;
 public class GTMachineUtils {
 
     public static final int[] ALL_TIERS = GTValues.tiersBetween(ULV, EV);
+    public static final int[] HULL_TIERS = GTValues.tiersBetween(ULV, IV);
     public static final int[] ELECTRIC_TIERS = GTValues.tiersBetween(LV, EV);
     public static final int[] LOW_TIERS = GTValues.tiersBetween(LV, EV);
     public static final int[] HIGH_TIERS = new int[0];
     public static final int[] MULTI_HATCH_TIERS = GTValues.tiersBetween(EV, EV);
     public static final int[] DUAL_HATCH_TIERS = new int[0];
-    // Kept intentionally: IV battery buffers stay available even though other IV+ machines are removed.
+    // Kept intentionally: IV battery buffers and the IV charger stay available even though other IV+ machines are removed.
     public static final int[] BATTERY_BUFFER_TIERS = GTValues.tiersBetween(ULV, IV);
+    public static final int[] CHARGER_TIERS = GTValues.tiersBetween(ULV, IV);
 
     public static final Int2IntFunction defaultTankSizeFunction = tier -> (tier <= GTValues.LV ? 8 :
             tier == GTValues.MV ? 12 : tier == GTValues.HV ? 16 : tier == GTValues.EV ? 32 : 64) *
@@ -350,7 +352,7 @@ public class GTMachineUtils {
                                 GTCommonComponents.Tooltips.amperage(IN,
                                         itemSlotSize * BatteryBufferMachine.AMPS_PER_BATTERY_CHARGER))
                         .register(),
-                ALL_TIERS);
+                CHARGER_TIERS);
     }
 
     public static MachineEntry<MachineDefinition>[] registerConverter(GTRegistrate registrate, int amperage) {

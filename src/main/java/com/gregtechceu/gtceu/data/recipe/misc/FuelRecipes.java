@@ -1,7 +1,5 @@
 package com.gregtechceu.gtceu.data.recipe.misc;
 
-import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
-
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -271,61 +269,5 @@ public class FuelRecipes {
                 .EUt(-V[LV])
                 .save(provider);
 
-        // plasma turbine
-        PLASMA_GENERATOR_FUELS.recipeBuilder("helium")
-                .inputFluids(Helium.getFluid(FluidStorageKeys.PLASMA, 1))
-                .outputFluids(Helium.getFluid(1))
-                .duration(40)
-                .EUt(-V[EV])
-                .save(provider);
-
-        PLASMA_GENERATOR_FUELS.recipeBuilder("oxygen")
-                .inputFluids(Oxygen.getFluid(FluidStorageKeys.PLASMA, 1))
-                .outputFluids(Oxygen.getFluid(1))
-                .duration(48)
-                .EUt(-V[EV])
-                .save(provider);
-
-        PLASMA_GENERATOR_FUELS.recipeBuilder("nitrogen")
-                .inputFluids(Nitrogen.getFluid(FluidStorageKeys.PLASMA, 1))
-                .outputFluids(Nitrogen.getFluid(1))
-                .duration(64)
-                .EUt(-V[EV])
-                .save(provider);
-
-        PLASMA_GENERATOR_FUELS.recipeBuilder("argon")
-                .inputFluids(Argon.getFluid(FluidStorageKeys.PLASMA, 1))
-                .outputFluids(Argon.getFluid(1))
-                .duration(96)
-                .EUt(-V[EV])
-                .save(provider);
-
-        PLASMA_GENERATOR_FUELS.recipeBuilder("iron")
-                .inputFluids(Iron.getFluid(FluidStorageKeys.PLASMA, 1))
-                .outputFluids(Iron.getFluid(1))
-                .duration(112)
-                .EUt(-V[EV])
-                .save(provider);
-
-        PLASMA_GENERATOR_FUELS.recipeBuilder("tin")
-                .inputFluids(Tin.getFluid(FluidStorageKeys.PLASMA, 1))
-                .outputFluids(Tin.getFluid(1))
-                .duration(128)
-                .EUt(-V[EV])
-                .save(provider);
-
-        PLASMA_GENERATOR_FUELS.recipeBuilder("nickel")
-                .inputFluids(Nickel.getFluid(FluidStorageKeys.PLASMA, 1))
-                .outputFluids(Nickel.getFluid(1))
-                .duration(192)
-                .EUt(-V[EV])
-                .save(provider);
-
-        PLASMA_GENERATOR_FUELS.recipeBuilder("americium")
-                .inputFluids(Americium.getFluid(FluidStorageKeys.PLASMA, 1))
-                .outputFluids(Americium.getFluid(1))
-                .duration(320)
-                .EUt(-V[EV])
-                .save(provider);
     }
 }

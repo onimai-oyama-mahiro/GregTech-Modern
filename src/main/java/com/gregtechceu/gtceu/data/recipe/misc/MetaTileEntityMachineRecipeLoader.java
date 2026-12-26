@@ -389,7 +389,7 @@ public class MetaTileEntityMachineRecipeLoader {
         ASSEMBLER_RECIPES.recipeBuilder("ev_large_miner")
                 .inputItems(HULL[EV])
                 .inputItems(frameGt, Titanium, 4)
-                .inputItems(CustomTags.IV_CIRCUITS, 4)
+                .inputItems(CustomTags.EV_CIRCUITS, 4)
                 .inputItems(ELECTRIC_MOTOR_EV, 4)
                 .inputItems(ELECTRIC_PUMP_EV, 4)
                 .inputItems(CONVEYOR_MODULE_EV, 4)
@@ -413,14 +413,26 @@ public class MetaTileEntityMachineRecipeLoader {
                 .addMaterialInfo(true).save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder("hv_fluid_drilling_rig")
-                .inputItems(HULL[EV])
+                .inputItems(HULL[HV])
                 .inputItems(frameGt, Titanium, 4)
+                .inputItems(CustomTags.HV_CIRCUITS, 4)
+                .inputItems(ELECTRIC_MOTOR_HV, 4)
+                .inputItems(ELECTRIC_PUMP_HV, 4)
+                .inputItems(gear, StainlessSteel, 4)
+                .circuitMeta(2)
+                .outputItems(GTMultiMachines.FLUID_DRILLING_RIG[HV])
+                .duration(400).EUt(VA[HV])
+                .addMaterialInfo(true).save(provider);
+
+        ASSEMBLER_RECIPES.recipeBuilder("ev_fluid_drilling_rig")
+                .inputItems(HULL[EV])
+                .inputItems(frameGt, TungstenSteel, 4)
                 .inputItems(CustomTags.EV_CIRCUITS, 4)
                 .inputItems(ELECTRIC_MOTOR_EV, 4)
                 .inputItems(ELECTRIC_PUMP_EV, 4)
                 .inputItems(gear, TungstenCarbide, 4)
                 .circuitMeta(2)
-                .outputItems(GTMultiMachines.FLUID_DRILLING_RIG[HV])
+                .outputItems(GTMultiMachines.FLUID_DRILLING_RIG[EV])
                 .duration(400).EUt(VA[EV])
                 .addMaterialInfo(true).save(provider);
 

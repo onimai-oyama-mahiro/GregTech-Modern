@@ -1003,6 +1003,10 @@ public class MachineRecipeLoader {
                 .inputItems(cableGtSingle, Aluminium, 2).inputFluids(Polyethylene, L * 2)
                 .outputItems(GTMachines.HULL[EV])
                 .addMaterialInfo(true).save(provider);
+        ASSEMBLER_RECIPES.recipeBuilder("hull_iv").duration(50).EUt(16).inputItems(GTBlocks.MACHINE_CASING_IV.asStack())
+                .inputItems(cableGtSingle, Platinum, 2).inputFluids(Polytetrafluoroethylene, L * 2)
+                .outputItems(GTMachines.HULL[IV])
+                .addMaterialInfo(true).save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder("hopper_iron").EUt(2).inputItems(Tags.Items.CHESTS_WOODEN)
                 .inputItems(plate, Iron, 5).outputItems(new ItemStack(Blocks.HOPPER)).duration(800)

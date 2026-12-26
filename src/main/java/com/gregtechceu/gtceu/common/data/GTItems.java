@@ -2069,18 +2069,18 @@ public class GTItems {
             .register();
 
     public static ItemEntry<ComponentItem> PROSPECTOR_HV = REGISTRATE.item("prospector.hv", ComponentItem::new)
-            .lang("Advanced Prospector (HV)")
+            .lang("Advanced Prospector (MV)")
             .properties(p -> p.stacksTo(1))
-            .onRegister(attach(ElectricStats.createElectricItem(1_600_000L, GTValues.HV),
-                    new ProspectorScannerBehavior(3, GTValues.V[GTValues.HV] / 16L, ProspectorMode.ORE,
+            .onRegister(attach(ElectricStats.createElectricItem(1_600_000L, GTValues.MV),
+                    new ProspectorScannerBehavior(3, GTValues.V[GTValues.MV] / 16L, ProspectorMode.ORE,
                             ProspectorMode.FLUID,
                             ConfigHolder.INSTANCE.machines.doBedrockOres ? ProspectorMode.BEDROCK_ORE : null)))
             .register();
     public static ItemEntry<ComponentItem> PROSPECTOR_LuV = REGISTRATE.item("prospector.luv", ComponentItem::new)
-            .lang("Super Prospector (LuV)")
+            .lang("Super Prospector (HV)")
             .properties(p -> p.stacksTo(1))
-            .onRegister(attach(ElectricStats.createElectricItem(1_000_000_000L, GTValues.LuV),
-                    new ProspectorScannerBehavior(5, GTValues.V[GTValues.LuV] / 16L, ProspectorMode.ORE,
+            .onRegister(attach(ElectricStats.createElectricItem(1_000_000_000L, GTValues.HV),
+                    new ProspectorScannerBehavior(5, GTValues.V[GTValues.HV] / 16L, ProspectorMode.ORE,
                             ProspectorMode.FLUID,
                             ConfigHolder.INSTANCE.machines.doBedrockOres ? ProspectorMode.BEDROCK_ORE : null)))
             .register();
