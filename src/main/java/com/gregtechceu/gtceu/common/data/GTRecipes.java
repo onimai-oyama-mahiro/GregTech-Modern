@@ -1,10 +1,13 @@
 package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.addon.AddonFinder;
 import com.gregtechceu.gtceu.api.data.chemical.material.ItemMaterialData;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.data.recipe.MaterialInfoLoader;
 import com.gregtechceu.gtceu.data.recipe.configurable.RecipeAddition;
@@ -52,9 +55,13 @@ public class GTRecipes {
             @Override
             public void accept(@NotNull ResourceLocation id, @NotNull Recipe<?> recipe,
                                @Nullable AdvancementHolder advancement, ICondition @NotNull... conditions) {
-                if (!RECIPE_FILTERS.contains(id)) {
-                    originalConsumer.accept(id, recipe, advancement, conditions);
+                if (RECIPE_FILTERS.contains(id)) return;
+                // Recipes at IV or above cannot be run on the retained EV-and-below machines.
+                if (recipe instanceof GTRecipe gtRecipe &&
+                        RecipeHelper.getRecipeEUtTier(gtRecipe) >= GTValues.IV) {
+                    return;
                 }
+                originalConsumer.accept(id, recipe, advancement, conditions);
             }
         };
 
