@@ -45,36 +45,42 @@ public class AdvancedDetectorCoverTest {
         MutableInt expected = new MutableInt();
         helper.runAtTickTime(40 - machine.getOffsetTimer() % 20, () -> {
             IWorkable workable = (IWorkable) machine;
-            expected.setValue(Math.round(15f * workable.getProgress() / workable.getMaxProgress()));
+            expected.setValue(RedstoneUtil.computeRedstoneValue(workable.getProgress(),
+                    workable.getMaxProgress(), false));
         });
         helper.runAtTickTime(41 - machine.getOffsetTimer() % 20, () -> {
             // due to this cover updating only once every 20 ticks, we need to check multiple values
+            int value = expected.intValue();
             TestUtils.assertRedstoneEither(helper, new BlockPos(0, 2, 1),
-                    (expected.intValue() + 13) % 15,
-                    (expected.intValue() + 14) % 15,
-                    expected.intValue());
+                    Math.max(0, value - 2),
+                    Math.max(0, value - 1),
+                    value);
             helper.succeed();
         });
     }
 
     @TestHolder()
-    @GameTest(template = "electrolyzer", batch = "coverTests")
+    @GameTest(template = "electrolyzer", batch = "coverTests", timeoutTicks = 300)
     public static void testAdvancedActivityDetectorCoverWithoutActivity(GameTestHelper helper) {
         helper.pullLever(new BlockPos(2, 2, 2));
         SimpleTieredMachine machine = ((SimpleTieredMachine) helper.getBlockEntity(new BlockPos(1, 2, 1)));
         TestUtils.placeCover(helper, machine, GTItems.COVER_ACTIVITY_DETECTOR_ADVANCED.asStack(), Direction.WEST);
-        int offset = (int) (machine.getOffsetTimer() % 20L);
-        helper.runAtTickTime(20 - offset, () -> {
-            // Stop the fluid input
-            helper.pullLever(2, 2, 2);
-            // Also clear out the tank
-            NotifiableFluidTank tank = (NotifiableFluidTank) machine
-                    .getCapabilitiesFlat(IO.IN, FluidRecipeCapability.CAP).get(0);
-            tank.setFluidInTank(0, FluidStack.EMPTY);
+        // Wait until the machine is actually processing (a fixed deadline can race the creative tank's output
+        // cycle), then remove the water input and wait for both the in-flight recipe and the cover to stop.
+        MutableInt stoppedInput = new MutableInt();
+        helper.succeedWhen(() -> {
+            if (stoppedInput.intValue() == 0) {
+                helper.assertTrue(machine.isActive(), "Machine should start processing before input is removed");
+                helper.pullLever(2, 2, 2);
+                NotifiableFluidTank tank = (NotifiableFluidTank) machine
+                        .getCapabilitiesFlat(IO.IN, FluidRecipeCapability.CAP).get(0);
+                tank.setFluidInTank(0, FluidStack.EMPTY);
+                stoppedInput.setValue(1);
+                return;
+            }
+            helper.assertFalse(machine.isActive(), "Machine should stop after its water input is removed");
+            TestUtils.assertLampOff(helper, new BlockPos(0, 2, 1));
         });
-        // 20 ticks for the cover to update, 11 ticks for the recipe to finish, 1 tick for the cover to update
-        helper.runAtTickTime(52 - offset,
-                () -> helper.succeedWhen(() -> TestUtils.assertLampOff(helper, new BlockPos(0, 2, 1))));
     }
 
     @TestHolder()
