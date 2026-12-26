@@ -72,20 +72,6 @@ public class RecipeHelper {
         return GTUtil.getTierByVoltage(EUt);
     }
 
-    /**
-     * Check whether the recipe's operating voltage tier is within the configured limit.
-     * For recipes with no energy input, the output power tier is used.
-     */
-    public static boolean isRecipeVoltageAllowed(GTRecipe recipe) {
-        return getRecipeEUtTier(recipe) <= ConfigHolder.INSTANCE.machines.maxRecipeTier;
-    }
-
-    public static ActionResult checkRecipeVoltageLimit(GTRecipe recipe) {
-        if (isRecipeVoltageAllowed(recipe)) return ActionResult.SUCCESS;
-        return ActionResult.fail(Component.translatable("gui.gtceu.recipe.voltage_limit_exceeded"),
-                null, null);
-    }
-
     public static <T> List<T> getInputContents(GTRecipeBuilder builder, RecipeCapability<T> capability) {
         return builder.input.getOrDefault(capability, Collections.emptyList()).stream()
                 .map(content -> capability.of(content.content()))

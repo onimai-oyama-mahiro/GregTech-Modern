@@ -15,11 +15,9 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine;
-import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -51,7 +49,6 @@ public class IntProviderFluidIngredientTest {
     private static GTRecipeType CR_RECIPE_TYPE;
     private static GTRecipeType LCR_RECIPE_TYPE;
     private static GTRecipeType CENTRIFUGE_RECIPE_TYPE;
-    private static int previousMaxRecipeTier;
 
     // fluids used in recipes. Up top here for quick replacements.
     private static FluidStack CR_IN;
@@ -75,16 +72,8 @@ public class IntProviderFluidIngredientTest {
     private static final int REPLICAS = 7;
     private static final int MULTI_REPLICAS = 20;
 
-    @AfterBatch(batch = "RangedFluidIngredients")
-    public static void restoreRecipeVoltageCap(ServerLevel level) {
-        ConfigHolder.INSTANCE.machines.maxRecipeTier = previousMaxRecipeTier;
-    }
-
     @BeforeBatch(batch = "RangedFluidIngredients")
     public static void prepare(ServerLevel level) {
-        previousMaxRecipeTier = ConfigHolder.INSTANCE.machines.maxRecipeTier;
-        // This batch intentionally uses IV recipes to exercise parallel/batch behavior.
-        ConfigHolder.INSTANCE.machines.maxRecipeTier = GTValues.MAX;
         CR_IN = GTMaterials.Hydrogen.getFluid(1);
         CR_OUT = GTMaterials.Iron.getFluid(1);
         CR_TICK_IN = GTMaterials.Silicon.getFluid(1);

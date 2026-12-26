@@ -3750,7 +3750,6 @@
     "gui.gtceu.recipe.no_contents": "配方无内容",
     "gui.gtceu.recipe.recipe_waiting": "配方等待中：",
     "gui.gtceu.recipe.setup_fail": "配方设置失败：",
-    "gui.gtceu.recipe.voltage_limit_exceeded": "配方电压等级超过配置上限",
     "gui.gtceu.recipe_memory_widget.tooltip.0": "§7左键点击可自动将该配方输入至合成格",
     "gui.gtceu.recipe_memory_widget.tooltip.1": "§7按住Shift并点击以锁定或解锁该配方",
     "gui.gtceu.recipe_modifier.coil_temperature_too_low": "线圈温度不足",

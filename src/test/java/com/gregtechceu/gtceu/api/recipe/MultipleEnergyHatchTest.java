@@ -7,11 +7,9 @@ import com.gregtechceu.gtceu.api.misc.EnergyContainerList;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.EnergyHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
-import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -41,13 +39,9 @@ public class MultipleEnergyHatchTest {
     // 1x 2a iv + 1x 16a ev: run iv recipe with 0x oc, don't run LuV
 
     private static GTRecipeType LCR_RECIPE_TYPE;
-    private static int previousMaxRecipeTier;
 
     @BeforeBatch(batch = "MultipleEnergyHatch")
     public static void prepare(ServerLevel level) {
-        previousMaxRecipeTier = ConfigHolder.INSTANCE.machines.maxRecipeTier;
-        // These tests verify the energy/overclock mechanics with IV and LuV recipes, so lift the cap for this batch.
-        ConfigHolder.INSTANCE.machines.maxRecipeTier = GTValues.MAX;
         LCR_RECIPE_TYPE = TestUtils.createRecipeType("multiple_energy_hatch_lcr_tests",
                 GTRecipeTypes.LARGE_CHEMICAL_RECIPES);
 
@@ -76,11 +70,6 @@ public class MultipleEnergyHatchTest {
                 .duration(16)
                 .build());
         LCR_RECIPE_TYPE.getAdditionHandler().completeStaging();
-    }
-
-    @AfterBatch(batch = "MultipleEnergyHatch")
-    public static void restoreVoltageCap(ServerLevel level) {
-        ConfigHolder.INSTANCE.machines.maxRecipeTier = previousMaxRecipeTier;
     }
 
     private record BusHolder(ItemBusPartMachine inputBus, ItemBusPartMachine outputBus,

@@ -9,11 +9,9 @@ import com.gregtechceu.gtceu.common.machine.multiblock.electric.research.HPCAMac
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.research.ResearchStationMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ObjectHolderMachine;
 import com.gregtechceu.gtceu.common.machine.storage.CreativeComputationProviderMachine;
-import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -38,7 +36,6 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.RESEARCH_STATION_R
 public class ResearchComputationTests {
 
     private static GTRecipeType RESEARCH_RECIPE_TYPE;
-    private static int previousMaxRecipeTier;
 
     // HPCA in the schematic creates 20 CWU/t
     private static final int RECIPE_CWUT = 16;
@@ -47,16 +44,8 @@ public class ResearchComputationTests {
     private static final BlockPos[] RESEARCH_COMPUTER_PIPES = { new BlockPos(7, 3, 1) };
     private static final BlockPos[] RESEARCH_COMPUTER_AND_HPCA_PIPES = { new BlockPos(7, 3, 1), new BlockPos(8, 3, 1) };
 
-    @AfterBatch(batch = "ResearchComputation")
-    public static void restoreRecipeVoltageCap(ServerLevel level) {
-        ConfigHolder.INSTANCE.machines.maxRecipeTier = previousMaxRecipeTier;
-    }
-
     @BeforeBatch(batch = "ResearchComputation")
     public static void prepare(ServerLevel level) {
-        previousMaxRecipeTier = ConfigHolder.INSTANCE.machines.maxRecipeTier;
-        // The station overclocks this test recipe above EV; keep the computation mechanics test uncapped.
-        ConfigHolder.INSTANCE.machines.maxRecipeTier = GTValues.MAX;
         RESEARCH_RECIPE_TYPE = TestUtils.createRecipeType("research_computation_tests", RESEARCH_STATION_RECIPES);
         var handler = RESEARCH_RECIPE_TYPE.getAdditionHandler();
         handler.beginStaging();
