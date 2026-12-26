@@ -39,6 +39,7 @@ import org.joml.Vector3f;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
@@ -225,6 +226,8 @@ public class BloomRenderer {
         public static Map<SectionPos, BufferBuilder> BLOOM_BUFFER_BUILDERS = new ConcurrentHashMap<>();
         public static Map<SectionPos, ByteBufferBuilder> BLOOM_BYTE_BUFFERS = new ConcurrentHashMap<>();
         private static final Map<SectionPos, Long> BLOOM_BUILD_GENERATIONS = new ConcurrentHashMap<>();
+        private static final Map<SectionPos, Long> LATEST_SECTION_BUILDS = new ConcurrentHashMap<>();
+        private static final AtomicLong SECTION_BUILD_SEQUENCE = new AtomicLong();
         private static final Map<SectionPos, AABB> BLOOM_BUFFER_BOUNDS = new ConcurrentHashMap<>();
 
         /**
@@ -237,13 +240,22 @@ public class BloomRenderer {
 
             private final SectionPos sectionPos;
             private final long generation;
+            private final long sectionBuild;
             private @Nullable BufferBuilder builder;
             private @Nullable ByteBufferBuilder byteBuffer;
+            private boolean baked;
             private boolean closed;
 
             public BuildContext(SectionPos sectionPos) {
                 this.sectionPos = sectionPos;
                 this.generation = levelGeneration;
+                BLOOM_RENDER_LOCK.writeLock().lock();
+                try {
+                    this.sectionBuild = SECTION_BUILD_SEQUENCE.incrementAndGet();
+                    LATEST_SECTION_BUILDS.put(sectionPos, sectionBuild);
+                } finally {
+                    BLOOM_RENDER_LOCK.writeLock().unlock();
+                }
             }
 
             private boolean isFor(SectionPos section) {
@@ -262,7 +274,19 @@ public class BloomRenderer {
             }
 
             public void bake(VertexSorting vertexSorting) {
-                if (closed || builder == null) return;
+                if (closed || baked) return;
+                if (generation != levelGeneration || !isLatestSectionBuild(sectionPos, sectionBuild)) {
+                    close();
+                    return;
+                }
+                // AddSectionGeometryEvent renderers run after SectionCompiler has collected block geometry. The
+                // first bake therefore sees every bloom vertex for this compile and the RETURN hook's second bake
+                // must not invalidate the buffer the first one just uploaded.
+                baked = true;
+                if (builder == null) {
+                    invalidateSectionDataIfLatest(sectionPos, sectionBuild);
+                    return;
+                }
 
                 BufferBuilder currentBuilder = builder;
                 ByteBufferBuilder currentBuffer = byteBuffer;
@@ -273,6 +297,7 @@ public class BloomRenderer {
                     if (currentBuffer != null) {
                         currentBuffer.close();
                     }
+                    invalidateSectionDataIfLatest(sectionPos, sectionBuild);
                     return;
                 }
 
@@ -281,10 +306,11 @@ public class BloomRenderer {
                     if (currentBuffer != null) {
                         currentBuffer.close();
                     }
+                    invalidateSectionDataIfLatest(sectionPos, sectionBuild);
                     return;
                 }
 
-                finishBloomBuffer(sectionPos, mesh, currentBuffer, vertexSorting, generation);
+                finishBloomBuffer(sectionPos, mesh, currentBuffer, vertexSorting, generation, sectionBuild);
             }
 
             @Override
@@ -295,6 +321,9 @@ public class BloomRenderer {
                 if (byteBuffer != null) {
                     byteBuffer.close();
                     byteBuffer = null;
+                }
+                if (!baked) {
+                    removeLatestSectionBuildIfCurrent(sectionPos, sectionBuild);
                 }
             }
         }
@@ -383,11 +412,13 @@ public class BloomRenderer {
         }
 
         private static void finishBloomBuffer(SectionPos sectionPos, MeshData mesh, @Nullable ByteBufferBuilder byteBuffer,
-                                              VertexSorting vertexSorting, long buildGeneration) {
+                                              VertexSorting vertexSorting, long buildGeneration,
+                                              long sectionBuild) {
             BLOOM_RENDER_LOCK.writeLock().lock();
             try {
                 long worldGeneration = levelGeneration;
-                boolean isStillCurrent = buildGeneration == worldGeneration;
+                boolean isStillCurrent = buildGeneration == worldGeneration &&
+                        isLatestSectionBuild(sectionPos, sectionBuild);
                 if (byteBuffer != null && isStillCurrent) {
                     try {
                         mesh.sortQuads(byteBuffer, vertexSorting);
@@ -402,32 +433,39 @@ public class BloomRenderer {
                     if (byteBuffer != null) {
                         byteBuffer.close();
                     }
+                    removeLatestSectionBuildLocked(sectionPos, sectionBuild);
                     return;
                 }
 
                 RenderCall upload = () -> {
-                    if (buildGeneration != levelGeneration) {
-                        mesh.close();
-                        if (byteBuffer != null) {
-                            byteBuffer.close();
-                        }
-                        return;
-                    }
                     try {
-                        VertexBuffer vertexBuffer = BLOOM_BUFFERS.computeIfAbsent(sectionPos,
-                                $ -> new VertexBuffer(VertexBuffer.Usage.STATIC));
-                        BLOOM_BUFFER_BOUNDS.computeIfAbsent(sectionPos,
-                                pos -> new AABB(pos.minBlockX(), pos.minBlockY(), pos.minBlockZ(),
-                                        pos.minBlockX() + 16, pos.minBlockY() + 16, pos.minBlockZ() + 16));
-                        uploadBloomBuffer(mesh, vertexBuffer);
-                    } finally {
-                        mesh.close();
-                        // The sorted index data lives in the same native buffer as the vertices. Keep that buffer
-                        // alive until VertexBuffer.upload has copied both buffers to the GPU, then always free it.
-                        // Without this close, every section rebuild leaked a full native allocation.
-                        if (byteBuffer != null) {
-                            byteBuffer.close();
+                        if (buildGeneration != levelGeneration || !isLatestSectionBuild(sectionPos, sectionBuild)) {
+                            mesh.close();
+                            if (byteBuffer != null) {
+                                byteBuffer.close();
+                            }
+                            return;
                         }
+                        try {
+                            VertexBuffer vertexBuffer = BLOOM_BUFFERS.computeIfAbsent(sectionPos,
+                                    $ -> new VertexBuffer(VertexBuffer.Usage.STATIC));
+                            BLOOM_BUFFER_BOUNDS.computeIfAbsent(sectionPos,
+                                    pos -> new AABB(pos.minBlockX(), pos.minBlockY(), pos.minBlockZ(),
+                                            pos.minBlockX() + 16, pos.minBlockY() + 16, pos.minBlockZ() + 16));
+                            uploadBloomBuffer(mesh, vertexBuffer);
+                        } finally {
+                            mesh.close();
+                            // The sorted index data lives in the same native buffer as the vertices. Keep that buffer
+                            // alive until VertexBuffer.upload has copied both buffers to the GPU, then always free it.
+                            // Without this close, every section rebuild leaked a full native allocation.
+                            if (byteBuffer != null) {
+                                byteBuffer.close();
+                            }
+                        }
+                    } finally {
+                        // A section with no in-flight compile no longer needs its build marker. Older tasks that
+                        // finish later see the missing marker and discard their stale bloom geometry.
+                        removeLatestSectionBuildIfCurrent(sectionPos, sectionBuild);
                     }
                 };
                 if (RenderSystem.isOnRenderThread()) {
@@ -472,12 +510,14 @@ public class BloomRenderer {
                 BufferBuilder builder = BLOOM_BUFFER_BUILDERS.get(sectionPos);
                 if (builder == null || !((BufferBuilderAccessor) builder).isBuilding()) {
                     discardBloomBuffer(sectionPos);
+                    invalidateSectionDataLocked(sectionPos);
                     return;
                 }
 
                 MeshData mesh = builder.build();
                 if (mesh == null) {
                     discardBloomBuffer(sectionPos);
+                    invalidateSectionDataLocked(sectionPos);
                     return;
                 }
 
@@ -485,7 +525,7 @@ public class BloomRenderer {
                 ByteBufferBuilder byteBuffer = BLOOM_BYTE_BUFFERS.remove(sectionPos);
                 Long buildGeneration = BLOOM_BUILD_GENERATIONS.remove(sectionPos);
                 finishBloomBuffer(sectionPos, mesh, byteBuffer, vertexSorting,
-                        buildGeneration == null ? -1L : buildGeneration);
+                        buildGeneration == null ? -1L : buildGeneration, 0L);
             } finally {
                 BLOOM_RENDER_LOCK.writeLock().unlock();
             }
@@ -519,6 +559,7 @@ public class BloomRenderer {
                 BLOOM_BUFFERS.clear();
                 BLOOM_BUFFER_BOUNDS.clear();
                 BLOOM_BUILD_GENERATIONS.clear();
+                LATEST_SECTION_BUILDS.clear();
                 // Build buffers live in per-compile contexts and are owned by their compile thread. A new
                 // generation makes those contexts discard their result if the world unloads while they are running.
                 levelGeneration++;
@@ -531,18 +572,55 @@ public class BloomRenderer {
             BLOOM_RENDER_LOCK.writeLock().lock();
 
             try {
-                VertexBuffer buffer = BLOOM_BUFFERS.remove(sectionPos);
-                BLOOM_BUFFER_BOUNDS.remove(sectionPos);
+                invalidateSectionDataLocked(sectionPos);
+            } finally {
+                BLOOM_RENDER_LOCK.writeLock().unlock();
+            }
+        }
 
-                if (buffer != null) {
-                    if (!RenderSystem.isOnRenderThread()) {
-                        RenderSystem.recordRenderCall(buffer::close);
-                    } else {
-                        buffer.close();
-                    }
+        private static void invalidateSectionDataIfLatest(SectionPos sectionPos, long sectionBuild) {
+            BLOOM_RENDER_LOCK.writeLock().lock();
+            try {
+                if (isLatestSectionBuild(sectionPos, sectionBuild)) {
+                    invalidateSectionDataLocked(sectionPos);
                 }
             } finally {
                 BLOOM_RENDER_LOCK.writeLock().unlock();
+            }
+        }
+
+        private static boolean isLatestSectionBuild(SectionPos sectionPos, long sectionBuild) {
+            return sectionBuild == 0L ||
+                    Long.valueOf(sectionBuild).equals(LATEST_SECTION_BUILDS.get(sectionPos));
+        }
+
+        private static void removeLatestSectionBuildIfCurrent(SectionPos sectionPos, long sectionBuild) {
+            if (sectionBuild == 0L) return;
+            BLOOM_RENDER_LOCK.writeLock().lock();
+            try {
+                removeLatestSectionBuildLocked(sectionPos, sectionBuild);
+            } finally {
+                BLOOM_RENDER_LOCK.writeLock().unlock();
+            }
+        }
+
+        private static void removeLatestSectionBuildLocked(SectionPos sectionPos, long sectionBuild) {
+            if (sectionBuild != 0L) {
+                LATEST_SECTION_BUILDS.remove(sectionPos, sectionBuild);
+            }
+        }
+
+        private static void invalidateSectionDataLocked(SectionPos sectionPos) {
+            LATEST_SECTION_BUILDS.remove(sectionPos);
+            VertexBuffer buffer = BLOOM_BUFFERS.remove(sectionPos);
+            BLOOM_BUFFER_BOUNDS.remove(sectionPos);
+
+            if (buffer != null) {
+                if (!RenderSystem.isOnRenderThread()) {
+                    RenderSystem.recordRenderCall(buffer::close);
+                } else {
+                    buffer.close();
+                }
             }
         }
     }
