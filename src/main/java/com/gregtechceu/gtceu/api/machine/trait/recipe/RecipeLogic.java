@@ -295,7 +295,9 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     }
 
     protected ActionResult checkRecipe(GTRecipe recipe) {
-        var conditionResult = RecipeHelper.checkConditions(recipe, this);
+        var conditionResult = RecipeHelper.checkRecipeVoltageLimit(recipe);
+        if (!conditionResult.isSuccess()) return conditionResult;
+        conditionResult = RecipeHelper.checkConditions(recipe, this);
         if (!conditionResult.isSuccess()) return conditionResult;
 
         return matchRecipe(recipe);
@@ -321,7 +323,10 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
 
     public void handleRecipeWorking() {
         assert lastRecipe != null;
-        var conditionResult = RecipeHelper.checkConditions(lastRecipe, this);
+        var conditionResult = RecipeHelper.checkRecipeVoltageLimit(lastRecipe);
+        if (conditionResult.isSuccess()) {
+            conditionResult = RecipeHelper.checkConditions(lastRecipe, this);
+        }
         if (conditionResult.isSuccess()) {
             var handleTick = handleTickRecipe(lastRecipe);
             if (handleTick.isSuccess()) {
@@ -450,6 +455,19 @@ public class RecipeLogic extends MachineTrait implements IWorkable {
     }
 
     public void setupRecipe(GTRecipe recipe) {
+        var voltageResult = RecipeHelper.checkRecipeVoltageLimit(recipe);
+        if (!voltageResult.isSuccess()) {
+            setStatus(Status.IDLE);
+            consecutiveRecipes = 0;
+            progress = 0;
+            duration = 0;
+            isActive = false;
+            lastRecipe = null;
+            lastUnrolledRecipe = null;
+            recordFailureReason(recipe, voltageResult.reason(), Double.POSITIVE_INFINITY);
+            syncDataHolder.resyncAllFields();
+            return;
+        }
         if (!getRLMachine().beforeWorking(recipe)) {
             setStatus(Status.IDLE);
             consecutiveRecipes = 0;

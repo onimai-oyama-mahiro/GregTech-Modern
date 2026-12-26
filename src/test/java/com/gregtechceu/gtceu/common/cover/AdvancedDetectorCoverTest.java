@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.cover;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.IWorkable;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -10,13 +11,17 @@ import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.common.cover.detector.AdvancedFluidDetectorCover;
 import com.gregtechceu.gtceu.common.cover.detector.AdvancedItemDetectorCover;
 import com.gregtechceu.gtceu.common.data.GTItems;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 import com.gregtechceu.gtceu.utils.RedstoneUtil;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.AfterBatch;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -35,6 +40,20 @@ import org.apache.commons.lang3.mutable.MutableInt;
 @PrefixGameTestTemplate(false)
 @GameTestHolder(GTCEu.MOD_ID)
 public class AdvancedDetectorCoverTest {
+
+    private static int previousMaxRecipeTier;
+
+    @BeforeBatch(batch = "coverTests")
+    public static void raiseRecipeVoltageCap(ServerLevel level) {
+        previousMaxRecipeTier = ConfigHolder.INSTANCE.machines.maxRecipeTier;
+        // The schematic uses a UV electrolyzer, whose test recipe is overclocked above EV.
+        ConfigHolder.INSTANCE.machines.maxRecipeTier = GTValues.MAX;
+    }
+
+    @AfterBatch(batch = "coverTests")
+    public static void restoreRecipeVoltageCap(ServerLevel level) {
+        ConfigHolder.INSTANCE.machines.maxRecipeTier = previousMaxRecipeTier;
+    }
 
     @TestHolder()
     @GameTest(template = "electrolyzer", batch = "coverTests")

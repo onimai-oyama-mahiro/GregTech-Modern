@@ -24,6 +24,7 @@ public class RecipeLang {
         provider.add("gui.gtceu.recipe.insufficient_in", "Insufficient Inputs");
         provider.add("gui.gtceu.recipe.insufficient_out", "Insufficient Outputs");
         provider.add("gui.gtceu.recipe.condition_fails", "Condition Fails");
+        provider.add("gui.gtceu.recipe.voltage_limit_exceeded", "Recipe Voltage Tier Exceeds Configured Limit");
         provider.add("gui.gtceu.recipe.no_contents", "Recipe has no Contents");
         provider.add("gui.gtceu.recipe.no_capabilities", "Machine has no Capabilities");
 

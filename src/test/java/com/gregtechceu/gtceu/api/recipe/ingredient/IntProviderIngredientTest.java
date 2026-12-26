@@ -13,9 +13,11 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.FluidHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ItemBusPartMachine;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.gametest.util.TestUtils;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.AfterBatch;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -46,6 +48,7 @@ public class IntProviderIngredientTest {
     private static GTRecipeType CR_RECIPE_TYPE;
     private static GTRecipeType LCR_RECIPE_TYPE;
     private static GTRecipeType CENTRIFUGE_RECIPE_TYPE;
+    private static int previousMaxRecipeTier;
 
     // items used in recipes. Up top here for quick replacements.
     private static final ItemStack CR_IN = new ItemStack(Items.GREEN_STAINED_GLASS);
@@ -67,8 +70,16 @@ public class IntProviderIngredientTest {
     private static final int REPLICAS = 7;
     private static final int MULTI_REPLICAS = 20;
 
+    @AfterBatch(batch = "RangedIngredients")
+    public static void restoreRecipeVoltageCap(ServerLevel level) {
+        ConfigHolder.INSTANCE.machines.maxRecipeTier = previousMaxRecipeTier;
+    }
+
     @BeforeBatch(batch = "RangedIngredients")
     public static void prepare(ServerLevel level) {
+        previousMaxRecipeTier = ConfigHolder.INSTANCE.machines.maxRecipeTier;
+        // This batch intentionally uses IV recipes to exercise parallel/batch behavior.
+        ConfigHolder.INSTANCE.machines.maxRecipeTier = GTValues.MAX;
         CR_RECIPE_TYPE = TestUtils.createRecipeType("ranged_ingredient_cr_tests", GTRecipeTypes.CHEMICAL_RECIPES);
         LCR_RECIPE_TYPE = TestUtils.createRecipeType("ranged_ingredient_lcr_tests",
                 GTRecipeTypes.LARGE_CHEMICAL_RECIPES);

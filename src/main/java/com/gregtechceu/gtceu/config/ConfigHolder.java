@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.config;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTCEuAPI;
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.client.bloom.BloomType;
 
 import net.minecraft.commands.Commands;
@@ -622,6 +623,15 @@ public class ConfigHolder {
                 "Default: false" })
         @Configurable.UpdateRestriction(UpdateRestrictions.GAME_RESTART)
         public boolean highTierContent = false;
+
+        @Configurable
+        @Configurable.Comment({ "The maximum voltage tier at which GT recipes are allowed to run.",
+                "Tiers: 0=ULV, 1=LV, 2=MV, 3=HV, 4=EV, 5=IV, 6=LuV, ..., 14=MAX.",
+                "Recipes whose operating voltage tier exceeds this value will not start; set to 14 to disable the cap.",
+                "Default: 4 (EV)" })
+        @Configurable.Range(min = 0, max = GTValues.MAX)
+        @Configurable.UpdateRestriction(UpdateRestrictions.GAME_RESTART)
+        public int maxRecipeTier = GTValues.EV;
 
         @Configurable
         @Configurable.Comment({ "Whether the Assembly Line should require the item inputs to be in order.",
