@@ -16,7 +16,6 @@ import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.ItemStack;
 
-import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
 import appeng.core.definitions.AEParts;
 
@@ -28,7 +27,6 @@ import static com.gregtechceu.gtceu.common.data.GTItems.*;
 import static com.gregtechceu.gtceu.common.data.GTMachines.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLER_RECIPES;
-import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.ASSEMBLY_LINE_RECIPES;
 
 public class MetaTileEntityMachineRecipeLoader {
 
@@ -110,72 +108,6 @@ public class MetaTileEntityMachineRecipeLoader {
                 .duration(200).EUt(VA[EV])
                 .addMaterialInfo(true).save(provider);
 
-        ASSEMBLER_RECIPES.recipeBuilder("dynamo_hatch_iv")
-                .inputItems(HULL[IV])
-                .inputItems(spring, Tungsten, 2)
-                .inputItems(HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                .inputItems(VOLTAGE_COIL_IV)
-                .inputFluids(SodiumPotassium, 3000)
-                .outputItems(ENERGY_OUTPUT_HATCH[IV])
-                .duration(200).EUt(VA[IV])
-                .addMaterialInfo(true).save(provider);
-
-        ASSEMBLY_LINE_RECIPES.recipeBuilder("dynamo_hatch_luv")
-                .inputItems(HULL[LuV])
-                .inputItems(spring, NiobiumTitanium, 4)
-                .inputItems(HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                .inputItems(CustomTags.LuV_CIRCUITS)
-                .inputItems(VOLTAGE_COIL_LuV, 2)
-                .inputFluids(SodiumPotassium, 6000)
-                .inputFluids(SolderingAlloy, 5 * L)
-                .outputItems(ENERGY_OUTPUT_HATCH[LuV])
-                .duration(400).EUt(VA[LuV])
-                .addMaterialInfo(true).save(provider);
-
-        ASSEMBLY_LINE_RECIPES.recipeBuilder("dynamo_hatch_zpm")
-                .inputItems(HULL[ZPM])
-                .inputItems(spring, VanadiumGallium, 4)
-                .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                .inputItems(CustomTags.ZPM_CIRCUITS)
-                .inputItems(VOLTAGE_COIL_ZPM, 2)
-                .inputFluids(SodiumPotassium, 8000)
-                .inputFluids(SolderingAlloy, 10 * L)
-                .outputItems(ENERGY_OUTPUT_HATCH[ZPM])
-                .stationResearch(b -> b
-                        .researchStack(ENERGY_OUTPUT_HATCH[LuV].asStack())
-                        .CWUt(8))
-                .duration(600).EUt(VA[ZPM]).save(provider);
-
-        ASSEMBLY_LINE_RECIPES.recipeBuilder("dynamo_hatch_uv")
-                .inputItems(HULL[UV])
-                .inputItems(spring, YttriumBariumCuprate, 4)
-                .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                .inputItems(CustomTags.UV_CIRCUITS)
-                .inputItems(VOLTAGE_COIL_UV, 2)
-                .inputFluids(SodiumPotassium, 10000)
-                .inputFluids(SolderingAlloy, 20 * L)
-                .outputItems(ENERGY_OUTPUT_HATCH[UV])
-                .stationResearch(b -> b
-                        .researchStack(ENERGY_OUTPUT_HATCH[ZPM].asStack())
-                        .CWUt(64)
-                        .EUt(VA[ZPM]))
-                .duration(800).EUt(VA[UV]).save(provider);
-
-        ASSEMBLY_LINE_RECIPES.recipeBuilder("dynamo_hatch_uhv")
-                .inputItems(HULL[UHV])
-                .inputItems(spring, Europium, 4)
-                .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                .inputItems(CustomTags.UHV_CIRCUITS)
-                .inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, 2)
-                .inputFluids(SodiumPotassium, 12000)
-                .inputFluids(SolderingAlloy, 40 * L)
-                .outputItems(ENERGY_OUTPUT_HATCH[UHV])
-                .stationResearch(b -> b
-                        .researchStack(ENERGY_OUTPUT_HATCH[UV].asStack())
-                        .CWUt(128)
-                        .EUt(VA[UV]))
-                .duration(1000).EUt(VA[UHV]).save(provider);
-
         // Energy Input Hatches
 
         VanillaRecipeHelper.addShapedRecipe(provider, true, "energy_hatch_ulv", ENERGY_INPUT_HATCH[ULV].asStack(),
@@ -241,74 +173,6 @@ public class MetaTileEntityMachineRecipeLoader {
                 .outputItems(ENERGY_INPUT_HATCH[EV])
                 .duration(200).EUt(VA[EV])
                 .addMaterialInfo(true).save(provider);
-
-        ASSEMBLER_RECIPES.recipeBuilder("energy_hatch_iv")
-                .inputItems(HULL[IV])
-                .inputItems(cableGtSingle, Tungsten, 2)
-                .inputItems(HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                .inputItems(VOLTAGE_COIL_IV)
-                .inputFluids(SodiumPotassium, 3000)
-                .outputItems(ENERGY_INPUT_HATCH[IV])
-                .duration(200).EUt(VA[IV])
-                .addMaterialInfo(true).save(provider);
-
-        ASSEMBLY_LINE_RECIPES.recipeBuilder("energy_hatch_luv")
-                .inputItems(HULL[LuV])
-                .inputItems(cableGtSingle, NiobiumTitanium, 4)
-                .inputItems(HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                .inputItems(CustomTags.LuV_CIRCUITS)
-                .inputItems(VOLTAGE_COIL_LuV, 2)
-                .inputFluids(SodiumPotassium, 6000)
-                .inputFluids(SolderingAlloy, 5 * L)
-                .outputItems(ENERGY_INPUT_HATCH[LuV])
-                .scannerResearch(b -> b
-                        .researchStack(ENERGY_INPUT_HATCH[IV].asStack())
-                        .EUt(VA[EV]))
-                .duration(400).EUt(VA[LuV]).save(provider);
-
-        ASSEMBLY_LINE_RECIPES.recipeBuilder("energy_hatch_zpm")
-                .inputItems(HULL[ZPM])
-                .inputItems(cableGtSingle, VanadiumGallium, 4)
-                .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                .inputItems(CustomTags.ZPM_CIRCUITS)
-                .inputItems(VOLTAGE_COIL_ZPM, 2)
-                .inputFluids(SodiumPotassium, 8000)
-                .inputFluids(SolderingAlloy, 10 * L)
-                .outputItems(ENERGY_INPUT_HATCH[ZPM])
-                .stationResearch(b -> b
-                        .researchStack(ENERGY_INPUT_HATCH[LuV].asStack())
-                        .CWUt(8))
-                .duration(600).EUt(VA[ZPM]).save(provider);
-
-        ASSEMBLY_LINE_RECIPES.recipeBuilder("energy_hatch_uv")
-                .inputItems(HULL[UV])
-                .inputItems(cableGtSingle, YttriumBariumCuprate, 4)
-                .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                .inputItems(CustomTags.UV_CIRCUITS)
-                .inputItems(VOLTAGE_COIL_UV, 2)
-                .inputFluids(SodiumPotassium, 10000)
-                .inputFluids(SolderingAlloy, 20 * L)
-                .outputItems(ENERGY_INPUT_HATCH[UV])
-                .stationResearch(b -> b
-                        .researchStack(ENERGY_INPUT_HATCH[ZPM].asStack())
-                        .CWUt(64)
-                        .EUt(VA[ZPM]))
-                .duration(800).EUt(VA[UV]).save(provider);
-
-        ASSEMBLY_LINE_RECIPES.recipeBuilder("energy_hatch_uhv")
-                .inputItems(HULL[UHV])
-                .inputItems(cableGtSingle, Europium, 4)
-                .inputItems(ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 2)
-                .inputItems(CustomTags.UHV_CIRCUITS)
-                .inputItems(wireGtDouble, RutheniumTriniumAmericiumNeutronate, 2)
-                .inputFluids(SodiumPotassium, 12000)
-                .inputFluids(SolderingAlloy, 40 * L)
-                .outputItems(ENERGY_INPUT_HATCH[UHV])
-                .stationResearch(b -> b
-                        .researchStack(ENERGY_INPUT_HATCH[UV].asStack())
-                        .CWUt(128)
-                        .EUt(VA[UV]))
-                .duration(1000).EUt(VA[UHV]).save(provider);
 
         // Transformers
         for (int tier = 0; tier < TRANSFORMER.length; tier++) {
@@ -534,30 +398,6 @@ public class MetaTileEntityMachineRecipeLoader {
                 .outputItems(GTMultiMachines.LARGE_MINER[EV])
                 .duration(400).EUt(VA[EV]).save(provider);
 
-        ASSEMBLER_RECIPES.recipeBuilder("iv_large_miner")
-                .inputItems(HULL[IV])
-                .inputItems(frameGt, TungstenSteel, 4)
-                .inputItems(CustomTags.IV_CIRCUITS, 4)
-                .inputItems(ELECTRIC_MOTOR_IV, 4)
-                .inputItems(ELECTRIC_PUMP_IV, 4)
-                .inputItems(CONVEYOR_MODULE_IV, 4)
-                .inputItems(gear, Iridium, 4)
-                .circuitMeta(2)
-                .outputItems(GTMultiMachines.LARGE_MINER[IV])
-                .duration(400).EUt(VA[IV]).save(provider);
-
-        ASSEMBLER_RECIPES.recipeBuilder("luv_large_miner")
-                .inputItems(HULL[LuV])
-                .inputItems(frameGt, HSSS, 4)
-                .inputItems(CustomTags.LuV_CIRCUITS, 4)
-                .inputItems(ELECTRIC_MOTOR_LuV, 4)
-                .inputItems(ELECTRIC_PUMP_LuV, 4)
-                .inputItems(CONVEYOR_MODULE_LuV, 4)
-                .inputItems(gear, Ruridit, 4)
-                .circuitMeta(2)
-                .outputItems(GTMultiMachines.LARGE_MINER[LuV])
-                .duration(400).EUt(VA[LuV]).save(provider);
-
         // Multiblock Fluid Drills
 
         ASSEMBLER_RECIPES.recipeBuilder("mv_fluid_drilling_rig")
@@ -582,18 +422,6 @@ public class MetaTileEntityMachineRecipeLoader {
                 .circuitMeta(2)
                 .outputItems(GTMultiMachines.FLUID_DRILLING_RIG[HV])
                 .duration(400).EUt(VA[EV])
-                .addMaterialInfo(true).save(provider);
-
-        ASSEMBLER_RECIPES.recipeBuilder("ev_fluid_drilling_rig")
-                .inputItems(HULL[LuV])
-                .inputItems(frameGt, TungstenSteel, 4)
-                .inputItems(CustomTags.LuV_CIRCUITS, 4)
-                .inputItems(ELECTRIC_MOTOR_LuV, 4)
-                .inputItems(ELECTRIC_PUMP_LuV, 4)
-                .inputItems(gear, Osmiridium, 4)
-                .circuitMeta(2)
-                .outputItems(GTMultiMachines.FLUID_DRILLING_RIG[EV])
-                .duration(400).EUt(VA[LuV])
                 .addMaterialInfo(true).save(provider);
 
         // Long Distance Pipes
@@ -694,32 +522,6 @@ public class MetaTileEntityMachineRecipeLoader {
                     .duration(300).EUt(VA[EV])
                     .addMaterialInfo(true).save(provider);
 
-            ASSEMBLER_RECIPES.recipeBuilder("me_pattern_buffer")
-                    .inputItems(HULL[IV])
-                    .inputItems(AEBlocks.PATTERN_PROVIDER.asItem(), 2)
-                    .inputItems(AEBlocks.INTERFACE.asItem(), 2)
-                    .inputItems(ROBOT_ARM_IV)
-                    .inputItems(ELECTRIC_PUMP_IV)
-                    .inputItems(AEItems.SPEED_CARD.asItem(), 4)
-                    .inputItems(AEItems.CAPACITY_CARD.asItem(), 2)
-                    .inputItems(CustomTags.IV_CIRCUITS, 1)
-                    .inputFluids(SolderingAlloy, L * 2)
-                    .outputItems(GTAEMachines.ME_PATTERN_BUFFER)
-                    .circuitMeta(1)
-                    .duration(600).EUt(VA[IV]).save(provider);
-            ASSEMBLY_LINE_RECIPES.recipeBuilder("me_pattern_buffer_proxy")
-                    .inputItems(HULL[LuV], 1)
-                    .inputItems(SENSOR_LuV, 2)
-                    .inputItems(CustomTags.LuV_CIRCUITS, 1)
-                    .inputItems(AEBlocks.QUANTUM_LINK.asItem(), 1)
-                    .inputItems(AEBlocks.QUANTUM_RING.asItem(), 2)
-                    .inputItems(wireFine, Europium, 32)
-                    .inputItems(wireFine, Europium, 32)
-                    .inputFluids(SolderingAlloy, L * 4)
-                    .inputFluids(Lubricant, 500)
-                    .outputItems(GTAEMachines.ME_PATTERN_BUFFER_PROXY)
-                    .scannerResearch(GTAEMachines.ME_PATTERN_BUFFER.asStack())
-                    .duration(600).EUt(VA[LuV]).save(provider);
         }
     }
 

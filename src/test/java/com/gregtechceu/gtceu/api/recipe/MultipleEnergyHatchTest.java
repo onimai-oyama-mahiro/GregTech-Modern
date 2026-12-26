@@ -347,35 +347,4 @@ public class MultipleEnergyHatchTest {
                             busHolder.outputBus.getInventory().getStackInSlot(0).getHoverName().getString());
         });
     }
-
-    @GameTest(template = "energy/lcr_iv_16a_ev", batch = "MultipleEnergyHatch", setupTicks = 10L)
-    public static void SixteenAEVPlus2AIVHatchCanDoIVRecipeTest(GameTestHelper helper) {
-        BusHolder busHolder = getBussesAndForm(helper);
-        checkContainerList(helper, busHolder, List.of(new Hatch(IV, 2), new Hatch(EV, 16)));
-
-        busHolder.inputBus.getInventory().setStackInSlot(0, new ItemStack(Items.BROWN_BED));
-        // One tick to start, 4 for the recipe to run
-        helper.succeedOnTickWhen(5, () -> {
-            helper.assertTrue(
-                    TestUtils.isItemStackEqual(busHolder.outputBus.getInventory().getStackInSlot(0),
-                            new ItemStack(Items.BROWN_BED)),
-                    "Item didn't craft at the right tick with an on-tier recipe" +
-                            busHolder.outputBus.getInventory().getStackInSlot(0).getHoverName().getString());
-        });
-    }
-
-    @GameTest(template = "energy/lcr_iv_16a_ev", batch = "MultipleEnergyHatch", setupTicks = 10L)
-    public static void SixteenAEVPlus2AIVHatchCannotDoLuVRecipeTest(GameTestHelper helper) {
-        BusHolder busHolder = getBussesAndForm(helper);
-        checkContainerList(helper, busHolder, List.of(new Hatch(IV, 2), new Hatch(EV, 16)));
-
-        busHolder.inputBus.getInventory().setStackInSlot(0, new ItemStack(Items.GREEN_BED));
-        helper.onEachTick(() -> {
-            helper.assertFalse(
-                    TestUtils.isItemStackEqual(busHolder.outputBus.getInventory().getStackInSlot(0),
-                            new ItemStack(Items.GREEN_BED)),
-                    "Item crafted when it shouldn't have");
-        });
-        TestUtils.succeedAfterTest(helper);
-    }
 }

@@ -93,7 +93,6 @@ public class GTRecipes {
         FusionLoader.init(consumer);
         MachineRecipeLoader.init(consumer);
         AssemblerRecipeLoader.init(consumer);
-        AssemblyLineLoader.init(consumer);
         BatteryRecipes.init(consumer);
         DecorationRecipes.init(consumer);
 

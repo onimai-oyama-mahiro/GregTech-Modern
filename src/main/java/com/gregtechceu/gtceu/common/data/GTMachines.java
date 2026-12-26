@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.IMiner;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
@@ -680,7 +679,7 @@ public class GTMachines {
                             GTCommonComponents.Tooltips.voltage(IO.IN, tier),
                             GTCommonComponents.Tooltips.energyCapacity(GTValues.V[tier] * 64))
                     .register(),
-            LV, MV, HV, EV, IV, LuV);
+            LV, MV, HV, EV);
 
     public static final MachineEntry<MachineDefinition>[] BLOCK_BREAKER = registerTieredMachines(REGISTRATE,
             "block_breaker",
@@ -746,7 +745,7 @@ public class GTMachines {
                                 randTickWorkingArea, randTickWorkingArea));
                     })
                     .register(),
-            LV, MV, HV, EV, IV, LuV, ZPM, UV);
+            LV, MV, HV, EV);
 
     public static final MachineEntry<MachineDefinition>[] ITEM_COLLECTOR = registerTieredMachines(REGISTRATE,
             "item_collector",
@@ -1002,7 +1001,7 @@ public class GTMachines {
                             GTCommonComponents.Tooltips.energyCapacity(EnergyHatchPartMachine.getHatchEnergyCapacity(tier, 4)))
                     .overlayTieredHullModel("energy_input_hatch_4a")
                     .register(),
-            GTValues.tiersBetween(EV, GTCEuAPI.isHighTier() ? MAX : UHV));
+            EV);
 
     public static final MachineEntry<MachineDefinition>[] ENERGY_OUTPUT_HATCH_4A = registerTieredMachines(REGISTRATE,
             "energy_output_hatch_4a",
@@ -1018,7 +1017,7 @@ public class GTMachines {
                             GTCommonComponents.Tooltips.energyCapacity(EnergyHatchPartMachine.getHatchEnergyCapacity(tier, 4)))
                     .overlayTieredHullModel("energy_output_hatch_4a")
                     .register(),
-            GTValues.tiersBetween(EV, GTCEuAPI.isHighTier() ? MAX : UHV));
+            EV);
 
     public static final MachineEntry<MachineDefinition>[] ENERGY_INPUT_HATCH_16A = registerTieredMachines(REGISTRATE,
             "energy_input_hatch_16a",
@@ -1034,7 +1033,7 @@ public class GTMachines {
                             GTCommonComponents.Tooltips.energyCapacity(EnergyHatchPartMachine.getHatchEnergyCapacity(tier, 16)))
                     .overlayTieredHullModel("energy_input_hatch_16a")
                     .register(),
-            GTValues.tiersBetween(EV, GTCEuAPI.isHighTier() ? MAX : UHV));
+            EV);
 
     public static final MachineEntry<MachineDefinition>[] ENERGY_OUTPUT_HATCH_16A = registerTieredMachines(REGISTRATE,
             "energy_output_hatch_16a",
@@ -1050,7 +1049,7 @@ public class GTMachines {
                             GTCommonComponents.Tooltips.energyCapacity(EnergyHatchPartMachine.getHatchEnergyCapacity(tier, 16)))
                     .overlayTieredHullModel("energy_output_hatch_16a")
                     .register(),
-            GTValues.tiersBetween(EV, GTCEuAPI.isHighTier() ? MAX : UHV));
+            EV);
 
     public static final MachineEntry<MachineDefinition>[] SUBSTATION_ENERGY_INPUT_HATCH = registerTieredMachines(
             REGISTRATE,
@@ -1067,7 +1066,7 @@ public class GTMachines {
                             GTCommonComponents.Tooltips.energyCapacity(EnergyHatchPartMachine.getHatchEnergyCapacity(tier, 64)))
                     .overlayTieredHullModel("energy_input_hatch_64a")
                     .register(),
-            GTValues.tiersBetween(EV, GTCEuAPI.isHighTier() ? MAX : UHV));
+            EV);
 
     public static final MachineEntry<MachineDefinition>[] SUBSTATION_ENERGY_OUTPUT_HATCH = registerTieredMachines(
             REGISTRATE,
@@ -1084,7 +1083,7 @@ public class GTMachines {
                             GTCommonComponents.Tooltips.energyCapacity(EnergyHatchPartMachine.getHatchEnergyCapacity(tier, 64)))
                     .overlayTieredHullModel("energy_output_hatch_64a")
                     .register(),
-            GTValues.tiersBetween(EV, GTCEuAPI.isHighTier() ? MAX : UHV));
+            EV);
 
     public static final MachineEntry<MachineDefinition>[] MUFFLER_HATCH = registerTieredMachines(REGISTRATE,
             "muffler_hatch",
@@ -1335,7 +1334,7 @@ public class GTMachines {
                             LangUtil.getFromMultiLang("machine.gtceu.rotor_holder.tooltip", 1),
                             GTCommonComponents.PART_SHARING_DISABLED)
                     .register(),
-            GTValues.tiersBetween(HV, GTCEuAPI.isHighTier() ? OpV : UV));
+            GTValues.tiersBetween(HV, EV));
 
     public static final MachineEntry<MachineDefinition>[] LASER_INPUT_HATCH_256 = registerLaserHatch(REGISTRATE, IN,
             256,

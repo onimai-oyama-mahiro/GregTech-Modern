@@ -1003,26 +1003,6 @@ public class MachineRecipeLoader {
                 .inputItems(cableGtSingle, Aluminium, 2).inputFluids(Polyethylene, L * 2)
                 .outputItems(GTMachines.HULL[EV])
                 .addMaterialInfo(true).save(provider);
-        ASSEMBLER_RECIPES.recipeBuilder("hull_iv").duration(50).EUt(16).inputItems(GTBlocks.MACHINE_CASING_IV.asStack())
-                .inputItems(cableGtSingle, Platinum, 2).inputFluids(Polytetrafluoroethylene, L * 2)
-                .outputItems(GTMachines.HULL[IV])
-                .addMaterialInfo(true).save(provider);
-        ASSEMBLER_RECIPES.recipeBuilder("hull_luv").duration(50).EUt(16)
-                .inputItems(GTBlocks.MACHINE_CASING_LuV.asStack()).inputItems(cableGtSingle, NiobiumTitanium, 2)
-                .inputFluids(Polytetrafluoroethylene, L * 2).outputItems(GTMachines.HULL[LuV])
-                .addMaterialInfo(true).save(provider);
-        ASSEMBLER_RECIPES.recipeBuilder("hull_zpm").duration(50).EUt(16)
-                .inputItems(GTBlocks.MACHINE_CASING_ZPM.asStack()).inputItems(cableGtSingle, VanadiumGallium, 2)
-                .inputFluids(Polybenzimidazole, L * 2).outputItems(GTMachines.HULL[ZPM])
-                .addMaterialInfo(true).save(provider);
-        ASSEMBLER_RECIPES.recipeBuilder("hull_uv").duration(50).EUt(16).inputItems(GTBlocks.MACHINE_CASING_UV.asStack())
-                .inputItems(cableGtSingle, YttriumBariumCuprate, 2).inputFluids(Polybenzimidazole, L * 2)
-                .outputItems(GTMachines.HULL[UV])
-                .addMaterialInfo(true).save(provider);
-        ASSEMBLER_RECIPES.recipeBuilder("hull_uhv").duration(50).EUt(16)
-                .inputItems(GTBlocks.MACHINE_CASING_UHV.asStack()).inputItems(cableGtSingle, Europium, 2)
-                .inputFluids(Polybenzimidazole, L * 2).outputItems(GTMachines.HULL[UHV])
-                .addMaterialInfo(true).save(provider);
 
         ASSEMBLER_RECIPES.recipeBuilder("hopper_iron").EUt(2).inputItems(Tags.Items.CHESTS_WOODEN)
                 .inputItems(plate, Iron, 5).outputItems(new ItemStack(Blocks.HOPPER)).duration(800)

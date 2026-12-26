@@ -19,9 +19,7 @@ import com.gregtechceu.gtceu.api.multiblock.Predicates;
 import com.gregtechceu.gtceu.api.multiblock.pattern.MultiblockPatternBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MachineEntry;
 import com.gregtechceu.gtceu.client.renderer.machine.DynamicRenderHelper;
-import com.gregtechceu.gtceu.client.util.TooltipHelper;
 import com.gregtechceu.gtceu.common.block.BoilerFireboxType;
-import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
@@ -42,7 +40,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 
@@ -67,7 +64,6 @@ import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
 import static com.gregtechceu.gtceu.common.data.machines.GTMachineUtils.*;
 import static com.gregtechceu.gtceu.common.data.models.GTMachineModels.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
-import static com.gregtechceu.gtceu.utils.lang.FormattingUtil.toRomanNumeral;
 
 @SuppressWarnings("unused")
 public class GTMultiMachines {
@@ -93,14 +89,6 @@ public class GTMultiMachines {
             GTCEu.id("block/casings/solid/machine_casing_stable_titanium"), BoilerFireboxType.TITANIUM_FIREBOX,
             ConfigHolder.INSTANCE.machines.largeBoilers.titaniumBoilerMaxTemperature,
             ConfigHolder.INSTANCE.machines.largeBoilers.titaniumBoilerHeatSpeed);
-    public static final MachineEntry<MultiblockMachineDefinition> LARGE_BOILER_TUNGSTENSTEEL = registerLargeBoiler(
-            REGISTRATE,
-            "tungstensteel",
-            CASING_TUNGSTENSTEEL_ROBUST, CASING_TUNGSTENSTEEL_PIPE, FIREBOX_TUNGSTENSTEEL,
-            GTCEu.id("block/casings/solid/machine_casing_robust_tungstensteel"),
-            BoilerFireboxType.TUNGSTENSTEEL_FIREBOX,
-            ConfigHolder.INSTANCE.machines.largeBoilers.tungstensteelBoilerMaxTemperature,
-            ConfigHolder.INSTANCE.machines.largeBoilers.tungstensteelBoilerHeatSpeed);
 
     public static final MachineEntry<MultiblockMachineDefinition> COKE_OVEN = REGISTRATE
             .multiblock("coke_oven", CokeOvenMachine::new)
@@ -432,47 +420,6 @@ public class GTMultiMachines {
             .defaultTooltip()
             .register();
 
-    public static final MachineEntry<MultiblockMachineDefinition> ASSEMBLY_LINE = REGISTRATE
-            .multiblock("assembly_line", AssemblyLineMachine::new)
-            .rotationState(RotationState.ALL)
-            .recipeType(GTRecipeTypes.ASSEMBLY_LINE_RECIPES)
-            .alwaysTryModifyRecipe(true)
-            .recipeModifiers(DEFAULT_ENVIRONMENT_REQUIREMENT, OC_NON_PERFECT)
-            .appearanceBlock(CASING_STEEL_SOLID)
-            .pattern(definition -> MultiblockPatternBuilder.start(RIGHT, UP, BACK)
-                    .slice("FIF", "RTR", "SAG", "#Y#")
-                    .sliceRepeatable(3, 15, "FIF", "RTR", "DAG", "#Y#")
-                    .slice("FOF", "RTR", "DAG", "#Y#")
-                    .where('S', Predicates.controller(definition))
-                    .where('F', blocks(CASING_STEEL_SOLID.get())
-                            .and(!ConfigHolder.INSTANCE.machines.orderedAssemblyLineFluids ?
-                                    Predicates.abilities(PartAbility.IMPORT_FLUIDS_1X,
-                                            PartAbility.IMPORT_FLUIDS_4X, PartAbility.IMPORT_FLUIDS_9X) :
-                                    Predicates.abilities(PartAbility.IMPORT_FLUIDS_1X).setMaxGlobalLimited(4)))
-                    .where('O',
-                            Predicates.abilities(PartAbility.EXPORT_ITEMS)
-                                    .addTooltips(Component.translatable("multiblock.gtceu.pattern.location_end")))
-                    .where('Y',
-                            blocks(CASING_STEEL_SOLID.get()).and(Predicates.abilities(PartAbility.INPUT_ENERGY)
-                                    .setGlobalMinMax(1, 2)))
-                    .where('I', blocks(ITEM_IMPORT_BUS[0].getBlock()))
-                    .where('G', blocks(CASING_GRATE.get()))
-                    .where('A', blocks(CASING_ASSEMBLY_CONTROL.get()))
-                    .where('R', blocks(CASING_LAMINATED_GLASS.get()))
-                    .where('T', blocks(CASING_ASSEMBLY_LINE.get()))
-                    .where('D', blocks(CASING_GRATE.get()).and(dataHatchPredicate()))
-                    .where('#', Predicates.any())
-                    .build())
-            .partSorter(AssemblyLineMachine::partSorter)
-            .model(createWorkableCasingMachineModel(
-                    GTCEu.id("block/casings/solid/machine_casing_solid_steel"),
-                    GTCEu.id("block/multiblock/assembly_line"))
-                    .andThen(b -> b.addDynamicRenderer(DynamicRenderHelper::createAssemblyLineRender)))
-            .hasBER(true)
-            .tooltipLang("Not a multiblock Assembling Machine!")
-            .defaultTooltip()
-            .register();
-
     public static final MachineEntry<MultiblockMachineDefinition> PRIMITIVE_PUMP = REGISTRATE
             .multiblock("primitive_pump", PrimitivePumpMachine::new)
             .rotationState(RotationState.NON_Y_AXIS)
@@ -564,60 +511,6 @@ public class GTMultiMachines {
             .tooltipLang("Not to be confused with Multi-Smelter")
             .defaultTooltip()
             .register();
-
-    public static final MachineEntry<MultiblockMachineDefinition>[] FUSION_REACTOR = registerTieredMultis(REGISTRATE,
-            "fusion_reactor",
-            FusionReactorMachine::new, (tier, builder) -> builder
-                    .rotationState(RotationState.ALL)
-                    .lang("Fusion Reactor Computer MK %s".formatted(toRomanNumeral(tier - 5)))
-                    .recipeType(GTRecipeTypes.FUSION_RECIPES)
-                    .recipeModifiers(DEFAULT_ENVIRONMENT_REQUIREMENT,
-                            FusionReactorMachine::recipeModifier, BATCH_MODE)
-                    .tooltips(
-                            Component.translatable("machine.gtceu.fusion_reactor.capacity",
-                                    FusionReactorMachine.calculateEnergyStorageFactor(tier, 16) / 1000000L),
-                            Component.translatable("machine.gtceu.fusion_reactor.overclocking"),
-                            Component.translatable("machine.gtceu.%s_fusion_reactor.description"
-                                    .formatted(VNL[tier])))
-                    .appearanceBlock(() -> FusionReactorMachine.getCasingState(tier))
-                    .pattern((definition) -> {
-                        var casing = blocks(FusionReactorMachine.getCasingState(tier));
-                        return MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
-                                .slice("###############", "######OGO######", "###############")
-                                .slice("######ICI######", "####GGAAAGG####", "######ICI######")
-                                .slice("####CC###CC####", "###EAAOGOAAE###", "####CC###CC####")
-                                .slice("###C#######C###", "##EKEG###GEKE##", "###C#######C###")
-                                .slice("##C#########C##", "#GAE#######EAG#", "##C#########C##")
-                                .slice("##C#########C##", "#GAG#######GAG#", "##C#########C##")
-                                .slice("#I###########I#", "OAO#########OAO", "#I###########I#")
-                                .slice("#C###########C#", "GAG#########GAG", "#C###########C#")
-                                .slice("#I###########I#", "OAO#########OAO", "#I###########I#")
-                                .slice("##C#########C##", "#GAG#######GAG#", "##C#########C##")
-                                .slice("##C#########C##", "#GAE#######EAG#", "##C#########C##")
-                                .slice("###C#######C###", "##EKEG###GEKE##", "###C#######C###")
-                                .slice("####CC###CC####", "###EAAOGOAAE###", "####CC###CC####")
-                                .slice("######ICI######", "####GGAAAGG####", "######ICI######")
-                                .slice("###############", "######OSO######", "###############")
-                                .where('S', controller(definition))
-                                .where('G', blocks(FUSION_GLASS.get()).or(casing))
-                                .where('E', casing.and(
-                                        blocks(PartAbility.INPUT_ENERGY.getBlockRange(tier, UV).toArray(Block[]::new))
-                                                .setMinGlobalLimited(1, 16)))
-                                .where('C', casing)
-                                .where('K', blocks(FusionReactorMachine.getCoilState(tier)))
-                                .where('O', casing.or(abilities(PartAbility.EXPORT_FLUIDS)))
-                                .where('A', air())
-                                .where('I', casing.and(abilities(PartAbility.IMPORT_FLUIDS).setMinGlobalLimited(2)))
-                                .where('#', any())
-                                .build();
-                    })
-                    .modelProperty(GTMachineModelProperties.RECIPE_LOGIC_STATUS, RecipeLogic.Status.IDLE)
-                    .model(createWorkableCasingMachineModel(FusionReactorMachine.getCasingType(tier).getTexture(),
-                            GTCEu.id("block/multiblock/fusion_reactor"))
-                            .andThen(b -> b.addDynamicRenderer(DynamicRenderHelper::createFusionRingRender)))
-                    .hasBER(true)
-                    .register(),
-            LuV, ZPM, UV);
 
     public static final MachineEntry<MultiblockMachineDefinition>[] FLUID_DRILLING_RIG = registerTieredMultis(
             REGISTRATE,
@@ -721,7 +614,7 @@ public class GTMultiMachines {
                                 GTValues.VNC[tier], GTValues.VNC[tier + 1]));
                     })
                     .register(),
-            EV, IV, LuV);
+            EV);
 
     public static final MachineEntry<MultiblockMachineDefinition> CLEANROOM = REGISTRATE
             .multiblock("cleanroom", CleanroomMachine::new)
@@ -770,13 +663,6 @@ public class GTMultiMachines {
             GTCEu.id("block/casings/solid/machine_casing_stable_titanium"),
             GTCEu.id("block/multiblock/generator/large_combustion_engine"));
 
-    public static final MachineEntry<MultiblockMachineDefinition> EXTREME_COMBUSTION_ENGINE = registerLargeCombustionEngine(
-            REGISTRATE,
-            "extreme_combustion_engine", IV,
-            CASING_TUNGSTENSTEEL_ROBUST, CASING_TUNGSTENSTEEL_GEARBOX, CASING_EXTREME_ENGINE_INTAKE,
-            GTCEu.id("block/casings/solid/machine_casing_robust_tungstensteel"),
-            GTCEu.id("block/multiblock/generator/extreme_combustion_engine"));
-
     public static final MachineEntry<MultiblockMachineDefinition> LARGE_STEAM_TURBINE = registerLargeTurbine(REGISTRATE,
             "steam_large_turbine", "Large Steam Turbine",
             HV,
@@ -794,84 +680,6 @@ public class GTMultiMachines {
             GTCEu.id("block/casings/mechanic/machine_casing_turbine_stainless_steel"),
             GTCEu.id("block/multiblock/generator/large_gas_turbine"),
             true);
-
-    public static final MachineEntry<MultiblockMachineDefinition> LARGE_PLASMA_TURBINE = registerLargeTurbine(
-            REGISTRATE,
-            "plasma_large_turbine", "Large Plasma Turbine",
-            IV,
-            GTRecipeTypes.PLASMA_GENERATOR_FUELS,
-            CASING_TUNGSTENSTEEL_TURBINE, CASING_TUNGSTENSTEEL_GEARBOX,
-            GTCEu.id("block/casings/mechanic/machine_casing_turbine_tungstensteel"),
-            GTCEu.id("block/multiblock/generator/large_plasma_turbine"),
-            false);
-
-    public static final MachineEntry<MultiblockMachineDefinition> ACTIVE_TRANSFORMER = REGISTRATE
-            .multiblock("active_transformer", ActiveTransformerMachine::new)
-            .rotationState(RotationState.ALL)
-            .recipeType(GTRecipeTypes.DUMMY_RECIPES)
-            .appearanceBlock(HIGH_POWER_CASING)
-            .tooltips(Component.translatable("machine.gtceu.active_transformer.tooltip.0"),
-                    Component.translatable("machine.gtceu.active_transformer.tooltip.1"),
-                    Component.translatable("machine.gtceu.active_transformer.tooltip.2")
-                            .append(Component.translatable("machine.gtceu.active_transformer.tooltip.3")
-                                    .withStyle(TooltipHelper.RAINBOW_HSL_SLOW)))
-            .pattern((definition) -> MultiblockPatternBuilder.start(FRONT, UP, RIGHT)
-                    .slice("XXX", "XXX", "XXX")
-                    .slice("XXX", "XCX", "XXX")
-                    .slice("XXX", "XSX", "XXX")
-                    .where('S', controller(blocks(definition.getBlock())))
-                    .where('X', blocks(GTBlocks.HIGH_POWER_CASING.get()).setMinGlobalLimited(12)
-                            .and(ActiveTransformerMachine.getHatchPredicates()))
-                    .where('C', blocks(GTBlocks.SUPERCONDUCTING_COIL.get()))
-                    .build())
-            .workableCasingModel(GTCEu.id("block/casings/hpca/high_power_casing"),
-                    GTCEu.id("block/multiblock/data_bank"))
-            .register();
-
-    public static final MachineEntry<MultiblockMachineDefinition> POWER_SUBSTATION = REGISTRATE
-            .multiblock("power_substation", PowerSubstationMachine::new)
-            .rotationState(RotationState.ALL)
-            .recipeType(GTRecipeTypes.DUMMY_RECIPES)
-            .tooltipLang("The heart of a centralized power grid",
-                    "§fCapacitors§r do not need to be all the same tier.",
-                    "Allows up to §f%s Capacitor Layers§r.",
-                    "Loses energy equal to §f1%%§r of total capacity every §f24 hours§r.",
-                    "Capped at §f%s kEU/t§r passive loss per Capacitor Block.",
-                    "Can use",
-                    " Laser Hatches.")
-            .tooltips(Component.translatable("machine.gtceu.power_substation.tooltip.0"),
-                    Component.translatable("machine.gtceu.power_substation.tooltip.1"),
-                    Component.translatable("machine.gtceu.power_substation.tooltip.2",
-                            PowerSubstationMachine.MAX_BATTERY_LAYERS),
-                    Component.translatable("machine.gtceu.power_substation.tooltip.3"),
-                    Component.translatable("machine.gtceu.power_substation.tooltip.4",
-                            PowerSubstationMachine.PASSIVE_DRAIN_MAX_PER_STORAGE / 1000),
-                    Component.translatable("machine.gtceu.power_substation.tooltip.5")
-                            .append(Component.translatable("machine.gtceu.power_substation.tooltip.6")
-                                    .withStyle(TooltipHelper.RAINBOW_HSL_SLOW)))
-            .appearanceBlock(CASING_PALLADIUM_SUBSTATION)
-            .pattern(definition -> MultiblockPatternBuilder.start(UP, BACK, RIGHT)
-                    .slice("XXSXX", "XXXXX", "XXXXX", "XXXXX", "XXXXX")
-                    .slice("XXXXX", "XCCCX", "XCCCX", "XCCCX", "XXXXX")
-                    .sliceRepeatable(1, PowerSubstationMachine.MAX_BATTERY_LAYERS, "GGGGG", "GBBBG", "GBBBG", "GBBBG",
-                            "GGGGG")
-                    .slice("GGGGG", "GGGGG", "GGGGG", "GGGGG", "GGGGG")
-                    .where('S', controller(blocks(definition.getBlock())))
-                    .where('C', blocks(CASING_PALLADIUM_SUBSTATION.get()))
-                    .where('X',
-                            blocks(CASING_PALLADIUM_SUBSTATION.get())
-                                    .setMinGlobalLimited(PowerSubstationMachine.MIN_CASINGS)
-                                    .and(autoAbilities(true, false, false))
-                                    .and(abilities(PartAbility.INPUT_ENERGY, PartAbility.SUBSTATION_INPUT_ENERGY,
-                                            PartAbility.INPUT_LASER).setMinGlobalLimited(1))
-                                    .and(abilities(PartAbility.OUTPUT_ENERGY, PartAbility.SUBSTATION_OUTPUT_ENERGY,
-                                            PartAbility.OUTPUT_LASER).setMinGlobalLimited(1)))
-                    .where('G', blocks(CASING_LAMINATED_GLASS.get()))
-                    .where('B', Predicates.powerSubstationBatteries())
-                    .build())
-            .workableCasingModel(GTCEu.id("block/casings/solid/machine_casing_palladium_substation"),
-                    GTCEu.id("block/multiblock/power_substation"))
-            .register();
 
     public static final MachineEntry<MultiblockMachineDefinition> CHARCOAL_PILE_IGNITER = REGISTRATE
             .multiblock("charcoal_pile_igniter", CharcoalPileIgniterMachine::new)

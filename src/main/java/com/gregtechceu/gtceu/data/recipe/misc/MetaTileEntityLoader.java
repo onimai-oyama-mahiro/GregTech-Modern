@@ -333,10 +333,7 @@ public class MetaTileEntityLoader {
         VanillaRecipeHelper.addShapelessRecipe(provider, "high_pressure_to_steel_solid_casing",
                 GTBlocks.CASING_STEEL_SOLID.asStack(), GTBlocks.HIGH_PRESSURE_HAZARD_SIGN_BLOCK.asStack());
 
-        var multiHatchMaterials = new Material[] {
-                GTMaterials.Titanium.value(), GTMaterials.TungstenSteel.value(), GTMaterials.NiobiumTitanium.value(),
-                GTMaterials.Iridium.value(), GTMaterials.Naquadah.value(), GTMaterials.Neutronium.value()
-        };
+        var multiHatchMaterials = new Material[] { GTMaterials.Titanium.value() };
         for (int i = 0; i < multiHatchMaterials.length; i++) {
             var tier = GTMachineUtils.MULTI_HATCH_TIERS[i];
             var tierName = VNL[tier];
@@ -381,22 +378,6 @@ public class MetaTileEntityLoader {
                 "SGS", "GHG", "SGS", 'H', GTMachines.HULL[GTValues.EV].asStack(), 'G',
                 new MaterialEntry(TagPrefix.gear, GTMaterials.Ultimet), 'S',
                 new MaterialEntry(TagPrefix.gearSmall, GTMaterials.Titanium));
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "rotor_holder_iv", GTMachines.ROTOR_HOLDER[IV].asStack(),
-                "SGS", "GHG", "SGS", 'H', GTMachines.HULL[GTValues.IV].asStack(), 'G',
-                new MaterialEntry(TagPrefix.gear, GTMaterials.HSSG), 'S',
-                new MaterialEntry(TagPrefix.gearSmall, GTMaterials.TungstenSteel));
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "rotor_holder_luv", GTMachines.ROTOR_HOLDER[LuV].asStack(),
-                "SGS", "GHG", "SGS", 'H', GTMachines.HULL[GTValues.LuV].asStack(), 'G',
-                new MaterialEntry(TagPrefix.gear, GTMaterials.Ruthenium), 'S',
-                new MaterialEntry(TagPrefix.gearSmall, GTMaterials.RhodiumPlatedPalladium));
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "rotor_holder_zpm", GTMachines.ROTOR_HOLDER[ZPM].asStack(),
-                "SGS", "GHG", "SGS", 'H', GTMachines.HULL[GTValues.ZPM].asStack(), 'G',
-                new MaterialEntry(TagPrefix.gear, GTMaterials.Trinium), 'S',
-                new MaterialEntry(TagPrefix.gearSmall, GTMaterials.NaquadahAlloy));
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "rotor_holder_uv", GTMachines.ROTOR_HOLDER[UV].asStack(),
-                "SGS", "GHG", "SGS", 'H', GTMachines.HULL[GTValues.UV].asStack(), 'G',
-                new MaterialEntry(TagPrefix.gear, GTMaterials.Tritanium), 'S',
-                new MaterialEntry(TagPrefix.gearSmall, GTMaterials.Darmstadtium));
 
         VanillaRecipeHelper.addShapedRecipe(provider, true, "maintenance_hatch", GTMachines.MAINTENANCE_HATCH.asStack(),
                 "dwx", "hHc", "fsr", 'H', GTMachines.HULL[GTValues.LV].asStack());
@@ -411,7 +392,7 @@ public class MetaTileEntityLoader {
         VanillaRecipeHelper.addShapedRecipe(provider, true, "maintenance_hatch_cleaning",
                 GTMachines.CLEANING_MAINTENANCE_HATCH.asStack(), "CMC", "RHR", "WCW", 'C',
                 CIRCUIT.get(GTValues.UV), 'M', GTMachines.AUTO_MAINTENANCE_HATCH.asStack(), 'R',
-                ROBOT_ARM.get(GTValues.UV), 'H', GTMachines.HULL[GTValues.UV].asStack(), 'W',
+                ROBOT_ARM.get(GTValues.UV), 'H', GTMachines.HULL[GTValues.EV].asStack(), 'W',
                 new MaterialEntry(TagPrefix.cableGtSingle, GTMaterials.YttriumBariumCuprate));
 
         // TODO Access Interface
@@ -615,12 +596,7 @@ public class MetaTileEntityLoader {
                 GTItems.ELECTRIC_MOTOR_EV.asStack(), 'C', CustomTags.IV_CIRCUITS, 'W',
                 new MaterialEntry(TagPrefix.cableGtSingle, GTMaterials.Aluminium), 'G',
                 new MaterialEntry(TagPrefix.gear, GTMaterials.Titanium));
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "extreme_combustion_engine",
-                GTMultiMachines.EXTREME_COMBUSTION_ENGINE.asStack(), "PCP", "EME", "GWG", 'M',
-                GTMachines.HULL[GTValues.IV].asStack(), 'P', GTItems.ELECTRIC_PISTON_IV.asStack(), 'E',
-                GTItems.ELECTRIC_MOTOR_IV.asStack(), 'C', CustomTags.LuV_CIRCUITS, 'W',
-                new MaterialEntry(TagPrefix.cableGtSingle, GTMaterials.HSSG), 'G',
-                new MaterialEntry(TagPrefix.gear, GTMaterials.TungstenSteel));
+
         VanillaRecipeHelper.addShapedRecipe(provider, true, "engine_intake_casing",
                 GTBlocks.CASING_ENGINE_INTAKE.asStack(ConfigHolder.INSTANCE.recipes.casingsPerCraft), "PhP", "RFR",
                 "PwP", 'R', new MaterialEntry(TagPrefix.rotor, GTMaterials.Titanium), 'F',
@@ -646,11 +622,7 @@ public class MetaTileEntityLoader {
                 "PSP", "SAS", "CSC", 'S', new MaterialEntry(TagPrefix.gear, GTMaterials.StainlessSteel), 'P',
                 CustomTags.EV_CIRCUITS, 'A', GTMachines.HULL[GTValues.EV].asStack(), 'C',
                 new MaterialEntry(TagPrefix.pipeLargeFluid, GTMaterials.StainlessSteel));
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "large_plasma_turbine",
-                GTMultiMachines.LARGE_PLASMA_TURBINE.asStack(), "PSP", "SAS", "CSC", 'S',
-                new MaterialEntry(TagPrefix.gear, GTMaterials.TungstenSteel), 'P', CustomTags.LuV_CIRCUITS, 'A',
-                GTMachines.HULL[GTValues.LuV].asStack(), 'C',
-                new MaterialEntry(TagPrefix.pipeLargeFluid, GTMaterials.TungstenSteel));
+
         VanillaRecipeHelper.addShapedRecipe(provider, true, "central_monitor",
                 GTMultiMachines.CENTRAL_MONITOR.asStack(), "CMC", "SAE", "FFF", 'C',
                 CustomTags.MV_CIRCUITS, 'M', GTItems.COVER_SCREEN, 'S', GTItems.SENSOR_MV,
@@ -669,26 +641,12 @@ public class MetaTileEntityLoader {
                 GTMultiMachines.LARGE_BOILER_TITANIUM.asStack(), "PSP", "SAS", "PSP", 'P',
                 new MaterialEntry(TagPrefix.cableGtSingle, GTMaterials.Gold), 'S', CustomTags.EV_CIRCUITS, 'A',
                 GTBlocks.FIREBOX_TITANIUM.asStack());
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "large_tungstensteel_boiler",
-                GTMultiMachines.LARGE_BOILER_TUNGSTENSTEEL.asStack(), "PSP", "SAS", "PSP", 'P',
-                new MaterialEntry(TagPrefix.cableGtSingle, GTMaterials.Aluminium), 'S', CustomTags.IV_CIRCUITS, 'A',
-                GTBlocks.FIREBOX_TUNGSTENSTEEL.asStack());
-
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "assembly_line", GTMultiMachines.ASSEMBLY_LINE.asStack(),
-                "CRC",
-                "SAS", "CRC", 'A', GTMachines.HULL[GTValues.IV].asStack(), 'R', GTItems.ROBOT_ARM_IV, 'C',
-                GTBlocks.CASING_ASSEMBLY_CONTROL.asStack(), 'S', CustomTags.IV_CIRCUITS);
 
         VanillaRecipeHelper.addShapedRecipe(provider, true, "large_chemical_reactor",
                 GTMultiMachines.LARGE_CHEMICAL_REACTOR.asStack(), "CRC", "PMP", "CHC", 'C', CustomTags.HV_CIRCUITS, 'R',
                 ChemicalHelper.get(TagPrefix.rotor, GTMaterials.StainlessSteel), 'P',
                 ChemicalHelper.get(TagPrefix.pipeLargeFluid, GTMaterials.Polytetrafluoroethylene), 'M',
                 GTItems.ELECTRIC_MOTOR_HV.asStack(), 'H', GTMachines.HULL[HV].asStack());
-
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "power_substation",
-                GTMultiMachines.POWER_SUBSTATION.asStack(),
-                "LPL", "CBC", "LPL", 'L', GTItems.LAPOTRON_CRYSTAL, 'P', GTItems.POWER_INTEGRATED_CIRCUIT, 'C',
-                CustomTags.LuV_CIRCUITS, 'B', GTBlocks.CASING_PALLADIUM_SUBSTATION.asStack());
 
         // GENERATORS
         VanillaRecipeHelper.addShapedRecipe(provider, true, "diesel_generator_lv", GTMachines.COMBUSTION[LV].asStack(),
@@ -1133,27 +1091,6 @@ public class MetaTileEntityLoader {
                 new MaterialEntry(TagPrefix.plate, GTMaterials.Titanium), 'F', GTMachines.TITANIUM_CRATE.asStack(),
                 'G', GTItems.FIELD_GENERATOR_MV.asStack());
 
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "quantum_chest_iv", GTMachines.QUANTUM_CHEST[IV].asStack(),
-                "CPC", "PHP", "CFC", 'C', CustomTags.IV_CIRCUITS, 'P',
-                new MaterialEntry(TagPrefix.plateDense, GTMaterials.TungstenSteel), 'F',
-                GTItems.FIELD_GENERATOR_HV.asStack(), 'H', GTMachines.HULL[5].asStack());
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "quantum_chest_luv",
-                GTMachines.QUANTUM_CHEST[LuV].asStack(), "CPC", "PHP", "CFC", 'C', CustomTags.LuV_CIRCUITS, 'P',
-                new MaterialEntry(TagPrefix.plateDense, GTMaterials.RhodiumPlatedPalladium), 'F',
-                GTItems.FIELD_GENERATOR_EV.asStack(), 'H', GTMachines.HULL[6].asStack());
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "quantum_chest_zpm",
-                GTMachines.QUANTUM_CHEST[ZPM].asStack(), "CPC", "PHP", "CFC", 'C', CustomTags.ZPM_CIRCUITS, 'P',
-                new MaterialEntry(TagPrefix.plateDense, GTMaterials.NaquadahAlloy), 'F',
-                GTItems.FIELD_GENERATOR_IV.asStack(), 'H', GTMachines.HULL[7].asStack());
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "quantum_chest_uv", GTMachines.QUANTUM_CHEST[UV].asStack(),
-                "CPC", "PHP", "CFC", 'C', CustomTags.UV_CIRCUITS, 'P',
-                new MaterialEntry(TagPrefix.plateDense, GTMaterials.Darmstadtium), 'F',
-                GTItems.FIELD_GENERATOR_LuV.asStack(), 'H', GTMachines.HULL[8].asStack());
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "quantum_chest_uhv",
-                GTMachines.QUANTUM_CHEST[UHV].asStack(), "CPC", "PHP", "CFC", 'C', CustomTags.UHV_CIRCUITS, 'P',
-                new MaterialEntry(TagPrefix.plate, GTMaterials.Neutronium), 'F',
-                GTItems.FIELD_GENERATOR_ZPM.asStack(), 'H', GTMachines.HULL[9].asStack());
-
         // Super / Quantum Tanks
         VanillaRecipeHelper.addShapedRecipe(provider, true, "super_tank_lv", GTMachines.SUPER_TANK[LV].asStack(), "CPC",
                 "PHP", "CFC", 'C', CustomTags.LV_CIRCUITS, 'P',
@@ -1172,31 +1109,6 @@ public class MetaTileEntityLoader {
                 "PHP", "CFC", 'C', CustomTags.EV_CIRCUITS, 'P',
                 new MaterialEntry(TagPrefix.plate, GTMaterials.Titanium), 'F', GTItems.ELECTRIC_PUMP_EV.asStack(),
                 'H', GTBlocks.HERMETIC_CASING_EV.asStack(), 'G', GTItems.FIELD_GENERATOR_MV.asStack());
-
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "quantum_tank_iv", GTMachines.QUANTUM_TANK[IV].asStack(),
-                "CGC", "PHP", "CUC", 'C', CustomTags.IV_CIRCUITS, 'P',
-                new MaterialEntry(TagPrefix.plateDense, GTMaterials.TungstenSteel), 'U',
-                GTItems.ELECTRIC_PUMP_IV.asStack(), 'G', GTItems.FIELD_GENERATOR_HV.asStack(), 'H',
-                GTBlocks.HERMETIC_CASING_IV.asStack());
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "quantum_tank_luv", GTMachines.QUANTUM_TANK[LuV].asStack(),
-                "CGC", "PHP", "CUC", 'C', CustomTags.LuV_CIRCUITS, 'P',
-                new MaterialEntry(TagPrefix.plateDense, GTMaterials.RhodiumPlatedPalladium), 'U',
-                GTItems.ELECTRIC_PUMP_LuV.asStack(), 'G', GTItems.FIELD_GENERATOR_EV.asStack(), 'H',
-                GTBlocks.HERMETIC_CASING_LuV.asStack());
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "quantum_tank_zpm", GTMachines.QUANTUM_TANK[ZPM].asStack(),
-                "CGC", "PHP", "CUC", 'C', CustomTags.ZPM_CIRCUITS, 'P',
-                new MaterialEntry(TagPrefix.plateDense, GTMaterials.NaquadahAlloy), 'U',
-                GTItems.ELECTRIC_PUMP_ZPM.asStack(), 'G', GTItems.FIELD_GENERATOR_IV.asStack(), 'H',
-                GTBlocks.HERMETIC_CASING_ZPM.asStack());
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "quantum_tank_uv", GTMachines.QUANTUM_TANK[UV].asStack(),
-                "CGC", "PHP", "CUC", 'C', CustomTags.UV_CIRCUITS, 'P',
-                new MaterialEntry(TagPrefix.plateDense, GTMaterials.Darmstadtium), 'U',
-                GTItems.ELECTRIC_PUMP_UV.asStack(), 'G', GTItems.FIELD_GENERATOR_LuV.asStack(), 'H',
-                GTBlocks.HERMETIC_CASING_UV.asStack());
-        VanillaRecipeHelper.addShapedRecipe(provider, true, "quantum_tank_uhv", GTMachines.QUANTUM_TANK[UHV].asStack(),
-                "CGC", "PHP", "CUC", 'C', CustomTags.UHV_CIRCUITS, 'P',
-                new MaterialEntry(TagPrefix.plate, GTMaterials.Neutronium), 'U', GTItems.ELECTRIC_PUMP_UV.asStack(),
-                'G', GTItems.FIELD_GENERATOR_ZPM.asStack(), 'H', GTBlocks.HERMETIC_CASING_UHV.asStack());
 
         registerMachineRecipe(provider, true, GTMachines.BUFFER, "HP", "CV",
                 'H', HULL, 'P', PUMP, 'V', CONVEYOR, 'C', CustomTags.LV_CIRCUITS);

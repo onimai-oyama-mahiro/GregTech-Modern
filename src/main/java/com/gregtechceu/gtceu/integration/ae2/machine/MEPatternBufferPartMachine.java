@@ -24,7 +24,6 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.api.transfer.item.CustomItemStackHandler;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
-import com.gregtechceu.gtceu.common.data.machines.GTAEMachines;
 import com.gregtechceu.gtceu.common.item.behavior.IntCircuitBehaviour;
 import com.gregtechceu.gtceu.common.mui.GTGuiTextures;
 import com.gregtechceu.gtceu.common.mui.GTMuiMachineUtil;
@@ -877,13 +876,13 @@ public class MEPatternBufferPartMachine extends MEBusPartMachine
         } else {
             if (!customName.isEmpty()) {
                 return new PatternContainerGroup(
-                        AEItemKey.of(GTAEMachines.ME_PATTERN_BUFFER),
+                        AEItemKey.of(new ItemStack(net.minecraft.world.item.Items.BARRIER)),
                         Component.literal(customName),
                         Collections.emptyList());
             } else {
                 return new PatternContainerGroup(
-                        AEItemKey.of(GTAEMachines.ME_PATTERN_BUFFER),
-                        GTAEMachines.ME_PATTERN_BUFFER.asItem().getDescription(),
+                        AEItemKey.of(new ItemStack(net.minecraft.world.item.Items.BARRIER)),
+                        new ItemStack(net.minecraft.world.item.Items.BARRIER).getHoverName(),
                         Collections.emptyList());
             }
         }

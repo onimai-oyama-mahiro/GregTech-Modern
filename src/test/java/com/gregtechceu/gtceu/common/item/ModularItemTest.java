@@ -209,8 +209,8 @@ public class ModularItemTest {
         helper.getLevel().addFreshEntity(player);
 
         BatteryBufferMachine buffer = (BatteryBufferMachine) TestUtils.setMachine(helper, BlockPos.ZERO,
-                GTMachines.BATTERY_BUFFER_4[GTValues.LuV]);
-        ItemStack bufferBattery = chargeToMax(GTItems.ENERGY_LAPOTRONIC_ORB_CLUSTER.asStack());
+                GTMachines.BATTERY_BUFFER_4[GTValues.IV]);
+        ItemStack bufferBattery = chargeToMax(GTItems.ENERGY_LAPOTRONIC_ORB.asStack());
         buffer.getBatteryInventory().setStackInSlot(0, bufferBattery);
         buffer.setOwnerUUID(player.getUUID());
         IElectricItem bufferBatteryElectricItem = GTCapabilityHelper.getElectricItem(bufferBattery);
@@ -218,7 +218,7 @@ public class ModularItemTest {
 
         var wirelessModule = modular.attach(GTItemModules.WIRELESS_CHARGER[GTValues.LuV].value(),
                 GTItems.SENSOR_LuV.asStack(), false);
-        modular.attach(GTItemModules.BATTERY.value(), GTItems.ENERGY_LAPOTRONIC_ORB_CLUSTER.asStack(), false);
+        modular.attach(GTItemModules.BATTERY.value(), GTItems.ENERGY_LAPOTRONIC_ORB.asStack(), false);
 
         assert wirelessModule != null;
         wirelessModule.setData(wirelessModule.getData(AutoChargeItemModule.AutoChargeModuleData.class).withLinkedPos(

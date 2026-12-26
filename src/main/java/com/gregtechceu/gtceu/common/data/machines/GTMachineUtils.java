@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.common.data.machines;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.compat.FeCompat;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
@@ -106,12 +105,14 @@ import static com.gregtechceu.gtceu.utils.lang.FormattingUtil.toEnglishName;
 @SuppressWarnings("unused")
 public class GTMachineUtils {
 
-    public static final int[] ALL_TIERS = GTValues.tiersBetween(ULV, GTCEuAPI.isHighTier() ? MAX : UHV);
-    public static final int[] ELECTRIC_TIERS = GTValues.tiersBetween(LV, GTCEuAPI.isHighTier() ? OpV : UV);
+    public static final int[] ALL_TIERS = GTValues.tiersBetween(ULV, EV);
+    public static final int[] ELECTRIC_TIERS = GTValues.tiersBetween(LV, EV);
     public static final int[] LOW_TIERS = GTValues.tiersBetween(LV, EV);
-    public static final int[] HIGH_TIERS = GTValues.tiersBetween(IV, GTCEuAPI.isHighTier() ? OpV : UHV);
-    public static final int[] MULTI_HATCH_TIERS = GTValues.tiersBetween(EV, GTCEuAPI.isHighTier() ? MAX : UHV);
-    public static final int[] DUAL_HATCH_TIERS = GTValues.tiersBetween(LuV, GTCEuAPI.isHighTier() ? MAX : UHV);
+    public static final int[] HIGH_TIERS = new int[0];
+    public static final int[] MULTI_HATCH_TIERS = GTValues.tiersBetween(EV, EV);
+    public static final int[] DUAL_HATCH_TIERS = new int[0];
+    // Kept intentionally: IV battery buffers stay available even though other IV+ machines are removed.
+    public static final int[] BATTERY_BUFFER_TIERS = GTValues.tiersBetween(ULV, IV);
 
     public static final Int2IntFunction defaultTankSizeFunction = tier -> (tier <= GTValues.LV ? 8 :
             tier == GTValues.MV ? 12 : tier == GTValues.HV ? 16 : tier == GTValues.EV ? 32 : 64) *
@@ -245,7 +246,7 @@ public class GTMachineUtils {
                                     VNC[tier + 1]));
                         })
                         .register(),
-                GTValues.tiersBetween(ULV, GTCEuAPI.isHighTier() ? OpV : UV));
+                GTValues.tiersBetween(ULV, EV));
         // UHV not needed, as a UV transformer transforms up to UHV
     }
 
@@ -330,7 +331,7 @@ public class GTMachineUtils {
                                 GTCommonComponents.Tooltips.amperageUpTo(IN, batterySlotSize * AMPS_PER_BATTERY_NORMAL),
                                 GTCommonComponents.Tooltips.amperageUpTo(OUT, batterySlotSize))
                         .register(),
-                ALL_TIERS);
+                BATTERY_BUFFER_TIERS);
     }
 
     public static MachineEntry<MachineDefinition>[] registerCharger(GTRegistrate registrate, int itemSlotSize) {
